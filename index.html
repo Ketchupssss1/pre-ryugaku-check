@@ -269,6 +269,9 @@
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
         <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">音声が文字起こしされます（声を出せない場合は直接入力・修正OK）</label>
         <textarea id="sp-textarea" rows="4" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:6px; line-height:1.5;">
+          ※音声入力では句読点（ピリオドやカンマ）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
+        </p>
       </div>
 
       <div class="nav-row">
