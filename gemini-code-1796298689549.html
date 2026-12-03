@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>渡航前準備度チェック診断</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-hover: #1d4ed8;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a;
+      --muted: #64748b; --border: #e2e8f0;
+      --success: #16a34a; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      padding: 16px; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    }
+    .app-container {
+      width: 100%; max-width: 600px; background: var(--card);
+      border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      padding: 28px 24px; margin-top: 12px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .subtitle { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
+    .deadline-banner {
+      background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
+      border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;
+      text-align: center; margin-bottom: 18px;
+    }
+    .closed-box {
+      text-align: center; padding: 36px 16px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
+    .privacy-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.98rem; font-family: inherit; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .btn-group-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .btn-group-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .select-btn {
+      padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #fff; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--text);
+    }
+    .select-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+    .btn-primary {
+      width: 100%; padding: 14px; background: var(--primary); color: #fff;
+      border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 14px 18px; background: var(--bg); color: var(--text);
+      border: none; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-info { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .timer-pill { background: #f8fafc; border: 1px solid var(--border); padding: 2px 10px; border-radius: 99px; font-size: 0.8rem; color: var(--text); }
+    .timer-pill.warn { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 700; background: #eff6ff; color: var(--primary); margin-bottom: 12px;
+    }
+    .question-text { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+    .option-btn {
+      display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+      padding: 13px 15px; margin-bottom: 10px; border: 1.5px solid var(--border);
+      border-radius: 12px; background: #fff; font-size: 0.94rem; cursor: pointer; color: var(--text);
+    }
+    .option-btn.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+    .option-key {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+    .option-btn.selected .option-key { background: var(--primary); color: #fff; }
+    .vocab-instruction { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+    .vocab-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .vocab-chip {
+      padding: 10px 16px; border: 1.5px solid var(--border); border-radius: 99px;
+      background: #fff; font-size: 0.95rem; font-weight: 600; color: var(--text);
+      cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .vocab-chip:hover { border-color: var(--primary); background: #f8fafc; }
+    .vocab-chip.checked {
+      border-color: var(--primary); background: var(--primary); color: #fff;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+    }
+    .vocab-count { font-size: 0.82rem; color: var(--primary); font-weight: 700; text-align: right; }
+    .speaking-box {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .prompt-en { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 10px 0; }
+    .sp-timer-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 8px 14px; margin-bottom: 12px; font-weight: 700; color: var(--primary); font-size: 0.92rem;
+    }
+    .sp-timer-bar.urgent { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    .audio-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      background: #fff; color: var(--primary); border: 1px solid #bfdbfe;
+      border-radius: 99px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .mic-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--primary);
+      background: #fff; color: var(--primary); font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-bottom: 12px; transition: all 0.2s;
+    }
+    .mic-btn.recording { background: #fef2f2; border-color: var(--danger); color: var(--danger); }
+    .nav-row { display: flex; gap: 10px; margin-top: 16px; }
+    .score-card {
+      text-align: center; background: #f8fafc; border-radius: 14px;
+      padding: 22px 16px; margin-bottom: 18px; border: 1px solid var(--border);
+    }
+    .score-big { font-size: 2.5rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .diff-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.82rem;
+      font-weight: 700; background: #dcfce7; color: #166534; margin-top: 6px;
+    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .metric-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .metric-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .chart-card, .mail-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 18px; background: #fff;
+    }
+    .mail-card { background: #f8fafc; text-align: center; }
+    .mail-success {
+      background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;
+      padding: 12px; border-radius: 10px; font-size: 0.85rem; text-align: center; font-weight: 600;
+    }
+    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-size: 0.9rem; }
+    .review-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .ok { color: var(--success); } .ng { color: var(--danger); }
+    .explanation { margin-top: 8px; padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 0.85rem; color: #334155; }
+    .mascot-img { display: block; width: 130px; height: 130px; object-fit: contain; margin: 0 auto 10px; }
+    .hidden { display: none; }
+    .loading { text-align: center; padding: 44px 0; color: var(--muted); font-weight: 600; }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 初期ローディング -->
+    <div id="screen-loading" class="loading">
+      <p id="loading-text">診断画面を読み込んでいます...</p>
+    </div>
+
+    <!-- 受付停止・期限外画面 -->
+    <div id="screen-closed" class="hidden">
+      <h1>渡航前準備度チェック診断</h1>
+      <div class="closed-box">
+        <p id="closed-msg" style="font-weight:700; color:#334155; margin-bottom:8px;"></p>
+        <p style="font-size:0.84rem; color:var(--muted);">ご不明な点がある場合は、運営スタッフまでお問い合わせください。</p>
+      </div>
+    </div>
+
+    <!-- スタート画面 -->
+    <div id="screen-start" class="hidden">
+      <img id="start-img" src="" alt="マスコット" class="mascot-img hidden" style="width:100px; height:100px;">
+      <h1>渡航前準備度チェック診断</h1>
+      <p class="subtitle">留学準備（3問）・語彙チェック・1分間AIスピーキング（3問）で、英語力と語彙数の伸びを確認しましょう。</p>
+
+      <div id="deadline-banner" class="deadline-banner hidden"></div>
+      <div id="start-error" class="error-msg hidden"></div>
+
+      <div id="passcode-group" class="form-group hidden">
+        <label for="input-passcode">合言葉（パスワード）</label>
+        <input type="password" id="input-passcode" placeholder="案内された合言葉を入力">
+      </div>
+
+      <div class="form-group">
+        <label for="input-name">お名前（漢字フルネーム）</label>
+        <input type="text" id="input-name" placeholder="例：山田 太郎">
+      </div>
+
+      <div class="form-group">
+        <label for="input-email">メールアドレス（前回記録との照合用）</label>
+        <input type="email" id="input-email" placeholder="example@email.com">
+      </div>
+
+      <div class="form-group">
+        <label for="input-email-confirm">メールアドレス（確認用）</label>
+        <input type="email" id="input-email-confirm" placeholder="もう一度入力してください">
+        <p class="privacy-note">※メールアドレスは暗号化IDに変換して照合します。データベースには保存されません。</p>
+      </div>
+
+      <div class="form-group">
+        <label>参加期間</label>
+        <div class="btn-group-2">
+          <button type="button" class="select-btn active" data-dur="4週間以上" onclick="selectDuration(this)">4週間以上</button>
+          <button type="button" class="select-btn" data-dur="2週間" onclick="selectDuration(this)">2週間</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="select-timing">受験タイミング</label>
+        <select id="select-timing"></select>
+      </div>
+
+      <div class="form-group">
+        <label>現在の英語レベル（目安）</label>
+        <div class="btn-group-3">
+          <button type="button" class="select-btn active" data-level="初級" onclick="selectLevel(this)">初級</button>
+          <button type="button" class="select-btn" data-level="中級" onclick="selectLevel(this)">中級</button>
+          <button type="button" class="select-btn" data-level="上級" onclick="selectLevel(this)">上級</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="startQuiz()">診断をスタートする</button>
+    </div>
+
+    <!-- クイズ画面 -->
+    <div id="screen-quiz" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="q-counter">Step 1 / 9</span>
+          <span id="q-timer" class="timer-pill">目安 15:00</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <span id="q-badge" class="badge"></span>
+
+      <!-- Part 1: 4択エリア -->
+      <div id="area-mcq">
+        <div id="q-text" class="question-text"></div>
+        <div id="q-options"></div>
+      </div>
+
+      <!-- Part 2: 語彙タップエリア -->
+      <div id="area-vocab" class="hidden">
+        <div class="question-text">すぐに日本語で意味が言える単語をクリックしてください</div>
+        <p class="vocab-instruction">※あやふやな単語は押さず、パッと意味が浮かぶものだけ選んでください（0個でも次へ進めます）。</p>
+        <div id="vocab-grid" class="vocab-grid"></div>
+        <div id="vocab-count" class="vocab-count">選択中：0語</div>
+      </div>
+
+      <!-- Part 3: 1分間スピーキングエリア -->
+      <div id="area-speaking" class="hidden">
+        <div class="speaking-box">
+          <div style="font-size:0.88rem; color:#334155;" id="sp-situation"></div>
+          <div class="prompt-en" id="sp-prompt"></div>
+          <button type="button" class="audio-btn" onclick="speakPrompt()">🔊 質問を音声で聞く</button>
+        </div>
+
+        <div id="sp-timer-bar" class="sp-timer-bar">
+          <span>⏱ 回答時間（1分間）</span>
+          <span id="sp-timer-text">残り 01:00</span>
+        </div>
+
+        <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
+        <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">音声が文字起こしされます（声を出せない場合は直接入力・修正OK）</label>
+        <textarea id="sp-textarea" rows="4" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" id="btn-prev" class="btn-secondary" onclick="prevQuestion()">戻る</button>
+        <button type="button" id="btn-next" class="btn-primary" style="margin-top:0;" onclick="nextQuestion()" disabled>次へ</button>
+      </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div id="screen-result" class="hidden">
+      <h1>診断結果（<span id="res-timing"></span>）</h1>
+      <div class="score-card">
+        <img id="res-img" class="mascot-img hidden" src="" alt="結果イラスト">
+        <div class="score-big"><span id="res-total">0</span> / 100 点</div>
+        <div id="res-diff" class="diff-badge hidden"></div>
+        <div id="res-rank" style="font-size:1.05rem; font-weight:700; margin:8px 0;"></div>
+        <p id="res-msg" style="font-size:0.86rem; color:#475569;"></p>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">推定運用語彙数</div>
+            <div class="metric-val">約 <span id="res-vocab-est">0</span> 語</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">CEFR目安 / 平均発話量</div>
+            <div class="metric-val"><span id="res-cefr"></span> / <span id="res-words">0</span>語</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center; gap:14px; margin-top:12px; font-size:0.84rem; font-weight:600;">
+          <span>留学準備:<strong id="res-gen">0</strong>/15</span>
+          <span>語彙:<strong id="res-voc">0</strong>/40</span>
+          <span>スピーキング:<strong id="res-sp">0</strong>/45</span>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">英語力・推定語彙数の成長推移</h2>
+        <canvas id="growthChart" height="180"></canvas>
+      </div>
+
+      <div class="mail-card">
+        <div id="mail-action-area">
+          <p style="font-size:0.84rem; color:#334155; margin-bottom:8px;">
+            復習用に今回の結果とAIフィードバックをメールで受け取れます（任意）
+          </p>
+          <button type="button" id="btn-send-mail" class="btn-primary" style="margin-top:0;" onclick="sendEmailOptional()">
+            📧 入力したメールアドレスに結果を送信する
+          </button>
+        </div>
+        <div id="mail-done" class="mail-success hidden">
+          メールを送信しました！届かない場合は迷惑メールフォルダをご確認ください。
+        </div>
+      </div>
+
+      <h2 style="font-size:1rem; margin-bottom:12px;">振り返り・AIフィードバック</h2>
+      <div id="res-details"></div>
+    </div>
+  </div>
+
+  <script>
+    // ★ここにGASのウェブアプリURLを貼り付けてください
+    const GAS_API_URL = 'https://script.google.com/macros/s/ここにあなたのデプロイID/exec';
+
+    let selectedDuration = '4週間以上';
+    let selectedLevel = '初級';
+    let userName = '', userEmail = '', userPasscode = '', selectedTiming = '入会時';
+    let requirePasscode = false;
+    let questions = [], currentIndex = 0, userAnswers = {};
+    let latestResultData = null;
+    let recognition = null, isRecording = false, chartInstance = null;
+    let timerInterval = null, remainingSec = 15 * 60;
+    let spTimerInterval = null, spRemainingSec = 60;
+
+    async function callGasApi(payload) {
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'サーバーエラーが発生しました');
+      return json.data;
+    }
+
+    function showScreen(id) {
+      ['screen-loading', 'screen-closed', 'screen-start', 'screen-quiz', 'screen-result'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+      });
+    }
+
+    // 初期読み込み（受付状態・期限・合言葉の有無・画像を取得）
+    (async () => {
+      try {
+        const init = await callGasApi({ action: 'getInit' });
+        if (!init.isOpen) {
+          document.getElementById('closed-msg').textContent = init.closedMessage;
+          showScreen('screen-closed');
+          return;
+        }
+        if (init.startImageUrl) {
+          const img = document.getElementById('start-img');
+          img.src = init.startImageUrl;
+          img.classList.remove('hidden');
+        }
+        if (init.deadlineText) {
+          const banner = document.getElementById('deadline-banner');
+          banner.textContent = `回答期限：${init.deadlineText} まで`;
+          banner.classList.remove('hidden');
+        }
+        requirePasscode = !!init.requirePasscode;
+        document.getElementById('passcode-group').classList.toggle('hidden', !requirePasscode);
+        showScreen('screen-start');
+      } catch (e) {
+        document.getElementById('closed-msg').textContent = '読み込みに失敗しました。時間をおいて再度お試しください。';
+        showScreen('screen-closed');
+      }
+    })();
+
+    function updateTimingOptions() {
+      const sel = document.getElementById('select-timing');
+      const opts = selectedDuration === '2週間'
+        ? ['入会時', '卒業時']
+        : ['入会時', '4週目', '8週目', '12週目', '16週目', '卒業時'];
+      sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+    }
+    updateTimingOptions();
+
+    function selectDuration(btn) {
+      btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedDuration = btn.dataset.dur;
+      updateTimingOptions();
+    }
+
+    function selectLevel(btn) {
+      btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedLevel = btn.dataset.level;
+    }
+
+    function startTimer() {
+      stopTimer();
+      remainingSec = 15 * 60;
+      const el = document.getElementById('q-timer');
+      el.classList.remove('warn');
+      const update = () => {
+        const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+        const s = String(remainingSec % 60).padStart(2, '0');
+        el.textContent = remainingSec > 0 ? `目安 ${m}:${s}` : '目安時間経過';
+        if (remainingSec <= 180) el.classList.add('warn');
+      };
+      update();
+      timerInterval = setInterval(() => {
+        if (remainingSec > 0) remainingSec--;
+        update();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function resetSpeakingTimer() {
+      stopSpeakingTimer();
+      spRemainingSec = 60;
+      const bar = document.getElementById('sp-timer-bar');
+      const txt = document.getElementById('sp-timer-text');
+      if (bar) bar.classList.remove('urgent');
+      if (txt) txt.textContent = '残り 01:00';
+    }
+
+    function startSpeakingTimer() {
+      if (spTimerInterval) return;
+      const bar = document.getElementById('sp-timer-bar');
+      const txt = document.getElementById('sp-timer-text');
+      spTimerInterval = setInterval(() => {
+        if (spRemainingSec > 0) {
+          spRemainingSec--;
+          const m = String(Math.floor(spRemainingSec / 60)).padStart(2, '0');
+          const s = String(spRemainingSec % 60).padStart(2, '0');
+          txt.textContent = `残り ${m}:${s}`;
+          if (spRemainingSec <= 10) bar.classList.add('urgent');
+        }
+        if (spRemainingSec <= 0) {
+          txt.textContent = '1分終了！';
+          stopMic();
+          stopSpeakingTimer();
+        }
+      }, 1000);
+    }
+
+    function stopSpeakingTimer() {
+      if (spTimerInterval) { clearInterval(spTimerInterval); spTimerInterval = null; }
+    }
+
+    async function startQuiz() {
+      userPasscode = document.getElementById('input-passcode').value.trim();
+      userName = document.getElementById('input-name').value.trim();
+      userEmail = document.getElementById('input-email').value.trim();
+      const emailConfirm = document.getElementById('input-email-confirm').value.trim();
+      selectedTiming = document.getElementById('select-timing').value;
+      const errEl = document.getElementById('start-error');
+
+      if (requirePasscode && !userPasscode) {
+        errEl.textContent = '合言葉（パスワード）を入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!userName) {
+        errEl.textContent = 'お名前を入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!userEmail || !userEmail.includes('@')) {
+        errEl.textContent = '正しいメールアドレスを入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (userEmail !== emailConfirm) {
+        errEl.textContent = '確認用メールアドレスが一致しません。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      document.getElementById('loading-text').textContent = '確認して問題を準備しています...';
+      showScreen('screen-loading');
+
+      try {
+        questions = await callGasApi({
+          action: 'getQuestions',
+          passcode: userPasscode,
+          level: selectedLevel,
+          email: userEmail,
+          timing: selectedTiming
+        });
+        currentIndex = 0;
+        userAnswers = {};
+        startTimer();
+        renderQuestion();
+        showScreen('screen-quiz');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        showScreen('screen-start');
+      }
+    }
+
+    function renderQuestion() {
+      stopMic();
+      resetSpeakingTimer();
+      const q = questions[currentIndex];
+      const total = questions.length;
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+      document.getElementById('q-counter').textContent = `Step ${currentIndex + 1} / ${total}`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('q-badge').textContent = q.type === 'speaking' ? `AIスピーキング｜${q.tag}` : q.tag;
+
+      document.getElementById('area-mcq').classList.toggle('hidden', q.type !== 'mcq');
+      document.getElementById('area-vocab').classList.toggle('hidden', q.type !== 'vocab_grid');
+      document.getElementById('area-speaking').classList.toggle('hidden', q.type !== 'speaking');
+
+      const nextBtn = document.getElementById('btn-next');
+
+      if (q.type === 'mcq') {
+        document.getElementById('q-text').textContent = q.question;
+        const optionsDiv = document.getElementById('q-options');
+        optionsDiv.innerHTML = '';
+        ['A', 'B', 'C', 'D'].forEach(key => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (userAnswers[q.no] === key ? ' selected' : '');
+          btn.innerHTML = `<span class="option-key">${key}</span><span>${q.options[key]}</span>`;
+          btn.onclick = () => { userAnswers[q.no] = key; renderQuestion(); };
+          optionsDiv.appendChild(btn);
+        });
+        nextBtn.disabled = !userAnswers[q.no];
+      } else if (q.type === 'vocab_grid') {
+        if (!Array.isArray(userAnswers[q.no])) userAnswers[q.no] = [];
+        const selectedArr = userAnswers[q.no];
+        const grid = document.getElementById('vocab-grid');
+        grid.innerHTML = '';
+        q.words.forEach(word => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'vocab-chip' + (selectedArr.includes(word) ? ' checked' : '');
+          chip.textContent = word;
+          chip.onclick = () => {
+            const idx = selectedArr.indexOf(word);
+            if (idx >= 0) selectedArr.splice(idx, 1);
+            else selectedArr.push(word);
+            renderQuestion();
+          };
+          grid.appendChild(chip);
+        });
+        document.getElementById('vocab-count').textContent = `選択中：${selectedArr.length} / ${q.words.length}語`;
+        nextBtn.disabled = false;
+      } else {
+        document.getElementById('sp-situation').textContent = q.situation;
+        document.getElementById('sp-prompt').textContent = `"${q.promptEn}"`;
+        document.getElementById('sp-textarea').value = userAnswers[q.no] || '';
+        nextBtn.disabled = !(userAnswers[q.no] && String(userAnswers[q.no]).trim().length > 0);
+      }
+
+      document.getElementById('btn-prev').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+      nextBtn.textContent = currentIndex === total - 1 ? 'AI採点して結果を見る' : '次へ';
+    }
+
+    function speakPrompt() {
+      const q = questions[currentIndex];
+      if (!q || !q.promptEn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const uttr = new SpeechSynthesisUtterance(q.promptEn);
+      uttr.lang = 'en-US';
+      uttr.rate = 0.95;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    function toggleMic() {
+      if (isRecording) { stopMic(); stopSpeakingTimer(); return; }
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('お使いのブラウザは音声認識に対応していません。ChromeまたはSafariで開くか、下の入力欄に直接入力してください。');
+        startSpeakingTimer();
+        return;
+      }
+      if (spRemainingSec <= 0) resetSpeakingTimer();
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      const ta = document.getElementById('sp-textarea');
+      let baseText = ta.value ? ta.value + ' ' : '';
+
+      recognition.onresult = (e) => {
+        let transcript = '';
+        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+        ta.value = (baseText + transcript).trim();
+        onSpeakingInput();
+      };
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') {
+          alert('マイクの使用がブロックされています。ブラウザのアドレスバー横の設定からマイクを「許可」にしてください。');
+        }
+        stopMic();
+      };
+      recognition.onend = () => { stopMic(); };
+      recognition.start();
+      isRecording = true;
+      startSpeakingTimer();
+
+      const btn = document.getElementById('btn-mic');
+      btn.textContent = '⏹ 録音中...（タップして停止）';
+      btn.classList.add('recording');
+    }
+
+    function stopMic() {
+      if (recognition && isRecording) { try { recognition.stop(); } catch (e) {} }
+      isRecording = false;
+      const btn = document.getElementById('btn-mic');
+      if (btn) { btn.textContent = '🎤 マイクで英語を話す（1分スタート）'; btn.classList.remove('recording'); }
+    }
+
+    function onSpeakingInput() {
+      const q = questions[currentIndex];
+      const val = document.getElementById('sp-textarea').value;
+      userAnswers[q.no] = val;
+      document.getElementById('btn-next').disabled = val.trim().length === 0;
+    }
+
+    function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+    function nextQuestion() {
+      if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+      else submitAll();
+    }
+
+    async function submitAll() {
+      stopMic();
+      stopSpeakingTimer();
+      stopTimer();
+      document.getElementById('loading-text').textContent = 'AIが3問のスピーキングを採点し、成長レポートを作成しています...';
+      showScreen('screen-loading');
+
+      const answersArray = questions.map(q => ({
+        type: q.type,
+        no: q.no,
+        selected: q.type === 'mcq' ? userAnswers[q.no] : '',
+        words: q.type === 'vocab_grid' ? (userAnswers[q.no] || []) : [],
+        text: q.type === 'speaking' ? userAnswers[q.no] : ''
+      }));
+
+      try {
+        const res = await callGasApi({
+          action: 'submitQuiz',
+          passcode: userPasscode,
+          payload: {
+            name: userName, email: userEmail, duration: selectedDuration,
+            timing: selectedTiming, level: selectedLevel, answers: answersArray
+          }
+        });
+        latestResultData = res;
+        renderResult(res);
+        showScreen('screen-result');
+      } catch (err) {
+        alert('送信エラー: ' + err.message);
+        showScreen('screen-quiz');
+      }
+    }
+
+    async function sendEmailOptional() {
+      const btn = document.getElementById('btn-send-mail');
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+
+      try {
+        await callGasApi({
+          action: 'sendEmail',
+          passcode: userPasscode,
+          email: userEmail,
+          resultData: latestResultData
+        });
+        document.getElementById('mail-action-area').classList.add('hidden');
+        document.getElementById('mail-done').classList.remove('hidden');
+      } catch (err) {
+        alert('送信に失敗しました: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = '📧 入力したメールアドレスに結果を送信する';
+      }
+    }
+
+    function renderResult(res) {
+      document.getElementById('res-timing').textContent = res.timing;
+      document.getElementById('res-total').textContent = res.totalScore;
+      document.getElementById('res-rank').textContent = res.rank.label;
+      document.getElementById('res-msg').textContent = res.rank.message;
+      document.getElementById('res-vocab-est').textContent = res.estVocab.toLocaleString();
+      document.getElementById('res-cefr').textContent = res.cefr;
+      document.getElementById('res-words').textContent = res.avgWords;
+      document.getElementById('res-gen').textContent = res.generalScore;
+      document.getElementById('res-voc').textContent = res.vocabScore;
+      document.getElementById('res-sp').textContent = res.speakingScore;
+
+      const diffEl = document.getElementById('res-diff');
+      if (res.diff) {
+        const sSign = res.diff.scoreDiff >= 0 ? '+' : '';
+        const vSign = res.diff.vocabDiff >= 0 ? '+' : '';
+        diffEl.textContent = `前回（${res.diff.prevTiming}）比：${sSign}${res.diff.scoreDiff}点 / 語彙 ${vSign}${res.diff.vocabDiff}語`;
+        diffEl.classList.remove('hidden');
+      } else {
+        diffEl.classList.add('hidden');
+      }
+
+      const imgEl = document.getElementById('res-img');
+      if (res.rank.imageUrl) { imgEl.src = res.rank.imageUrl; imgEl.classList.remove('hidden'); }
+      else imgEl.classList.add('hidden');
+
+      renderGrowthChart(res.history);
+
+      document.getElementById('res-details').innerHTML = res.results.map((r, i) => {
+        if (r.type === 'mcq') {
+          return `
+            <div class="review-item">
+              <div class="review-head"><span>Q${i + 1}. [${r.tag}]</span><span class="${r.isCorrect ? 'ok' : 'ng'}">${r.isCorrect ? '○ 正解' : '× 不正解'}</span></div>
+              <p style="margin-bottom:6px; font-weight:600;">${r.question}</p>
+              <p>あなたの回答：${r.selected}. ${r.selectedText}</p>
+              ${r.isCorrect ? '' : `<p class="ok"><strong>正解：${r.correct}. ${r.correctText}</strong></p>`}
+              <div class="explanation"><strong>解説：</strong>${r.explanation}</div>
+            </div>`;
+        } else {
+          return `
+            <div class="review-item">
+              <div class="review-head"><span>[スピーキング：${r.tag}]</span><span style="color:var(--primary);">${r.score} / ${r.maxScore}点（${r.wordCount}語）</span></div>
+              <p style="font-size:0.84rem; color:#475569; margin-bottom:4px;">${r.situation}</p>
+              <p style="font-weight:600; margin-bottom:6px;">質問：${r.promptEn}</p>
+              <p>あなたの回答：${r.userText}</p>
+              <div class="explanation">
+                <strong>AIフィードバック：</strong>${r.feedback}<br><br>
+                <strong>模範解答例：</strong>${r.modelAnswer}
+              </div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    function renderGrowthChart(history) {
+      const ctx = document.getElementById('growthChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: history.map(h => h.timing),
+          datasets: [
+            { label: '総合スコア(点)', data: history.map(h => h.totalScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 },
+            { label: '推定語彙数(語)', data: history.map(h => h.estVocab), borderColor: '#16a34a', backgroundColor: '#16a34a', borderDash: [5, 5], yAxisID: 'y1', tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { type: 'linear', position: 'left', min: 0, max: 100, title: { display: true, text: 'スコア' } },
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '語彙数' } }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
