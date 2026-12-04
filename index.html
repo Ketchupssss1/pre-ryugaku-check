@@ -13,7 +13,7 @@
       --muted: #64748b; --border: #e2e8f0;
       --success: #16a34a; --danger: #dc2626;
     }
-   * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.6;
@@ -177,7 +177,7 @@
 
     <!-- スタート画面 -->
     <div id="screen-start" class="hidden">
-      <img id="start-img" src="" alt="マスコット" class="mascot-img hidden" style="width:100px; height:100px;">
+      <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
       <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、英語と渡航の準備度をそれぞれ測定します。</p>
 
@@ -213,7 +213,6 @@
         </div>
       </div>
 
-    
       <div class="form-group">
         <label for="select-timing">受験タイミング</label>
         <select id="select-timing"></select>
@@ -263,7 +262,7 @@
 
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
         <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">音声が文字起こしされます（声を出せない場合は直接入力・修正OK）</label>
-        <textarea id="sp-textarea" rows="4" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
+        <textarea id="sp-textarea" rows="4" maxlength="1500" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
         <p class="voice-warning">
           ※音声入力では句読点（ピリオドやカンマ）、固有名詞（名前や地名など）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
         </p>
@@ -282,7 +281,7 @@
       <!-- スコア1：英語の準備度 -->
       <div class="score-card english">
         <span class="card-kicker kicker-en">① 英語の準備度</span>
-        <img id="res-img" class="mascot-img hidden" src="" alt="結果イラスト">
+        <img id="res-img" class="mascot-img hidden" src="" alt="結果イラスト" onerror="this.classList.add('hidden')">
         <div class="score-big" style="color:var(--primary);"><span id="res-en-total">0</span> / 100 点</div>
         <div id="res-en-diff" class="diff-badge hidden"></div>
         <div id="res-en-rank" style="font-size:1.02rem; font-weight:700; margin:8px 0;"></div>
@@ -341,7 +340,6 @@
   </div>
 
   <script>
-    // ★ここにあなたのGASウェブアプリURLを貼り付けてください
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby3bH58btkDqwgvsdcN7wkFa1PPbEkN87yoUn2BphSbSj18lmSJQcieZCGfH2ZdAsLJpg/exec';
 
     let selectedCourseType = '留学のみ';
@@ -352,6 +350,16 @@
     let recognition = null, isRecording = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 60;
+
+    // XSS対策：HTML特殊文字をエスケープ
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     async function callGasApi(payload) {
       const res = await fetch(GAS_API_URL, {
@@ -378,11 +386,6 @@
           showScreen('screen-closed');
           return;
         }
-        if (init.startImageUrl) {
-          const img = document.getElementById('start-img');
-          img.src = init.startImageUrl;
-          img.classList.remove('hidden');
-        }
         if (init.deadlineText) {
           const banner = document.getElementById('deadline-banner');
           banner.textContent = `回答期限：${init.deadlineText} まで`;
@@ -397,19 +400,19 @@
       }
     })();
 
-   function updateTimingOptions() {
+    function updateTimingOptions() {
       const sel = document.getElementById('select-timing');
       const opts = ['入会時', '4週目', '8週目', '12週目', '16週目', '卒業時'];
       sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
     }
-   updateTimingOptions();
+    updateTimingOptions();
+
     function selectCourseType(btn) {
       btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       selectedCourseType = btn.dataset.course;
     }
 
-  
     function startTimer() {
       stopTimer();
       remainingSec = 15 * 60;
@@ -542,7 +545,13 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'option-btn' + (userAnswers[q.no] === key ? ' selected' : '');
-          btn.innerHTML = `<span class="option-key">${key}</span><span>${q.options[key]}</span>`;
+          const keySpan = document.createElement('span');
+          keySpan.className = 'option-key';
+          keySpan.textContent = key;
+          const textSpan = document.createElement('span');
+          textSpan.textContent = q.options[key];
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
           btn.onclick = () => { userAnswers[q.no] = key; renderQuestion(); };
           optionsDiv.appendChild(btn);
         });
@@ -717,9 +726,21 @@
       document.getElementById('res-words').textContent = res.avgWords;
       document.getElementById('res-cefr').textContent = res.cefr;
 
+      // GitHub上の画像ファイルへ直接マッピング
       const imgEl = document.getElementById('res-img');
-      if (res.englishRank.imageUrl) { imgEl.src = res.englishRank.imageUrl; imgEl.classList.remove('hidden'); }
-      else imgEl.classList.add('hidden');
+      const rankImgMap = {
+        A: './03.png',
+        B: './02.png',
+        C: './06.jpg',
+        D: './04.png'
+      };
+      const rankLetter = (res.englishRank && res.englishRank.label) ? res.englishRank.label.charAt(0) : '';
+      if (rankImgMap[rankLetter]) {
+        imgEl.src = rankImgMap[rankLetter];
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
 
       // ② 留学・ワーホリ準備度
       document.getElementById('res-ab-kicker').textContent = isWh
@@ -752,22 +773,22 @@
         if (r.type === 'mcq') {
           return `
             <div class="review-item">
-              <div class="review-head"><span>Q${i + 1}. [${r.tag}]</span><span class="${r.isCorrect ? 'ok' : 'ng'}">${r.isCorrect ? '○ 正解（+20点）' : '× 不正解'}</span></div>
-              <p style="margin-bottom:6px; font-weight:600;">${r.question}</p>
-              <p>あなたの回答：${r.selected}. ${r.selectedText}</p>
-              ${r.isCorrect ? '' : `<p class="ok"><strong>正解：${r.correct}. ${r.correctText}</strong></p>`}
-              <div class="explanation"><strong>解説：</strong>${r.explanation}</div>
+              <div class="review-head"><span>Q${i + 1}. [${escapeHtml(r.tag)}]</span><span class="${r.isCorrect ? 'ok' : 'ng'}">${r.isCorrect ? '○ 正解（+20点）' : '× 不正解'}</span></div>
+              <p style="margin-bottom:6px; font-weight:600;">${escapeHtml(r.question)}</p>
+              <p>あなたの回答：${escapeHtml(r.selected)}. ${escapeHtml(r.selectedText)}</p>
+              ${r.isCorrect ? '' : `<p class="ok"><strong>正解：${escapeHtml(r.correct)}. ${escapeHtml(r.correctText)}</strong></p>`}
+              <div class="explanation"><strong>解説：</strong>${escapeHtml(r.explanation)}</div>
             </div>`;
         } else {
           return `
             <div class="review-item">
-              <div class="review-head"><span>[スピーキング：${r.tag}]</span><span style="color:var(--primary);">${r.score} / ${r.maxScore}点（${r.wordCount}語）</span></div>
-              <p style="font-size:0.84rem; color:#475569; margin-bottom:4px;">${r.situation}</p>
-              <p style="font-weight:600; margin-bottom:6px;">質問：${r.promptEn}</p>
-              <p>あなたの回答：${r.userText}</p>
+              <div class="review-head"><span>[スピーキング：${escapeHtml(r.tag)}]</span><span style="color:var(--primary);">${Number(r.score) || 0} / ${Number(r.maxScore) || 15}点（${Number(r.wordCount) || 0}語）</span></div>
+              <p style="font-size:0.84rem; color:#475569; margin-bottom:4px;">${escapeHtml(r.situation)}</p>
+              <p style="font-weight:600; margin-bottom:6px;">質問：${escapeHtml(r.promptEn)}</p>
+              <p>あなたの回答：${escapeHtml(r.userText)}</p>
               <div class="explanation">
-                <strong>AIフィードバック：</strong>${r.feedback}<br><br>
-                <strong>模範解答例：</strong>${r.modelAnswer}
+                <strong>AIフィードバック：</strong>${escapeHtml(r.feedback)}<br><br>
+                <strong>模範解答例：</strong>${escapeHtml(r.modelAnswer)}
               </div>
             </div>`;
         }
