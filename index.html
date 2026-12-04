@@ -408,8 +408,8 @@
     function updateTimingOptions() {
       const sel = document.getElementById('select-timing');
       const opts = selectedDuration === '2週間'
-        ? ['入会時', '卒業時']
-        : ['入会時', '4週目', '8週目', '12週目', '16週目', '卒業時'];
+        ? ['初回', '卒業時']
+        : ['初回', '4週目', '8週目', '12週目', '16週目', '卒業時'];
       sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
     }
     updateTimingOptions();
