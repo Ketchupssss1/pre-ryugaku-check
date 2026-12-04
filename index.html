@@ -44,7 +44,6 @@
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
     .btn-group-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .btn-group-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .select-btn {
       padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 10px;
       background: #fff; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--text);
@@ -116,6 +115,10 @@
       cursor: pointer; margin-bottom: 12px; transition: all 0.2s;
     }
     .mic-btn.recording { background: #fef2f2; border-color: var(--danger); color: var(--danger); }
+    .voice-warning {
+      color: #dc2626; background: #fef2f2; border: 1.5px solid #f87171;
+      border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; font-weight: 700; margin-top: 8px;
+    }
     .nav-row { display: flex; gap: 10px; margin-top: 16px; }
     .score-card {
       text-align: center; background: #f8fafc; border-radius: 14px;
@@ -176,7 +179,7 @@
     <div id="screen-start" class="hidden">
       <img id="start-img" src="" alt="マスコット" class="mascot-img hidden" style="width:100px; height:100px;">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
-      <p class="subtitle">留学準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、英語と留学の準備度をそれぞれ測定します。</p>
+      <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、英語と渡航の準備度をそれぞれ測定します。</p>
 
       <div id="deadline-banner" class="deadline-banner hidden"></div>
       <div id="start-error" class="error-msg hidden"></div>
@@ -203,6 +206,14 @@
       </div>
 
       <div class="form-group">
+        <label>渡航タイプ</label>
+        <div class="btn-group-2">
+          <button type="button" class="select-btn active" data-course="留学のみ" onclick="selectCourseType(this)">留学のみ</button>
+          <button type="button" class="select-btn" data-course="ワーホリ" onclick="selectCourseType(this)">ワーホリ</button>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label>参加期間</label>
         <div class="btn-group-2">
           <button type="button" class="select-btn active" data-dur="4週間以上" onclick="selectDuration(this)">4週間以上</button>
@@ -213,15 +224,6 @@
       <div class="form-group">
         <label for="select-timing">受験タイミング</label>
         <select id="select-timing"></select>
-      </div>
-
-      <div class="form-group">
-        <label>現在の英語レベル（目安）</label>
-        <div class="btn-group-3">
-          <button type="button" class="select-btn active" data-level="初級" onclick="selectLevel(this)">初級</button>
-          <button type="button" class="select-btn" data-level="中級" onclick="selectLevel(this)">中級</button>
-          <button type="button" class="select-btn" data-level="上級" onclick="selectLevel(this)">上級</button>
-        </div>
       </div>
 
       <button type="button" class="btn-primary" onclick="startQuiz()">診断をスタートする</button>
@@ -269,9 +271,9 @@
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
         <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">音声が文字起こしされます（声を出せない場合は直接入力・修正OK）</label>
         <textarea id="sp-textarea" rows="4" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
-        <p style="color:#dc2626; background:#fef2f2; border:1.5px solid #f87171; border-radius:8px; padding:10px 12px; font-size:0.84rem; font-weight:700; margin-bottom:12px;">
+        <p class="voice-warning">
           ※音声入力では句読点（ピリオドやカンマ）、固有名詞（名前や地名など）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
-        </p>  
+        </p>
       </div>
 
       <div class="nav-row">
@@ -282,7 +284,7 @@
 
     <!-- 結果画面 -->
     <div id="screen-result" class="hidden">
-      <h1>診断結果（<span id="res-timing"></span>）</h1>
+      <h1>診断結果（<span id="res-timing"></span>｜<span id="res-course"></span>）</h1>
 
       <!-- スコア1：英語の準備度 -->
       <div class="score-card english">
@@ -308,20 +310,20 @@
         </div>
       </div>
 
-      <!-- スコア2：留学準備度 -->
+      <!-- スコア2：渡航（留学・ワーホリ）準備度 -->
       <div class="score-card abroad">
-        <span class="card-kicker kicker-ab">② 留学準備度（現地生活・異文化理解）</span>
+        <span class="card-kicker kicker-ab" id="res-ab-kicker">② 留学準備度（手続き・現地生活・異文化理解）</span>
         <div class="score-big" style="color:var(--accent);"><span id="res-ab-total">0</span> / 100 点</div>
         <div id="res-ab-diff" class="diff-badge hidden"></div>
         <div id="res-ab-rank" style="font-size:1rem; font-weight:700; margin-top:6px;"></div>
         <p style="font-size:0.83rem; color:var(--muted); margin-top:4px;">
-          留学準備5問中 <strong id="res-ab-correct">0</strong> 問正解（1問20点）
+          準備問題5問中 <strong id="res-ab-correct">0</strong> 問正解（1問20点）
         </p>
       </div>
 
       <!-- 成長推移グラフ -->
       <div class="chart-card">
-        <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">英語準備度・留学準備度・語彙数の推移</h2>
+        <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">英語準備度・渡航準備度・語彙数の推移</h2>
         <canvas id="growthChart" height="190"></canvas>
       </div>
 
@@ -346,11 +348,11 @@
   </div>
 
   <script>
-    // ★ここにGASのウェブアプリURLを貼り付けてください
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby3bH58btkDqwgvsdcN7wkFa1PPbEkN87yoUn2BphSbSj18lmSJQcieZCGfH2ZdAsLJpg/exec';
+    // ★ここにあなたのGASウェブアプリURLを貼り付けてください
+    const GAS_API_URL = 'https://script.google.com/macros/s/ここにあなたのデプロイID/exec';
 
+    let selectedCourseType = '留学のみ';
     let selectedDuration = '4週間以上';
-    let selectedLevel = '初級';
     let userName = '', userEmail = '', userPasscode = '', selectedTiming = '入会時';
     let requirePasscode = false;
     let questions = [], currentIndex = 0, userAnswers = {};
@@ -412,17 +414,17 @@
     }
     updateTimingOptions();
 
+    function selectCourseType(btn) {
+      btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCourseType = btn.dataset.course;
+    }
+
     function selectDuration(btn) {
       btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       selectedDuration = btn.dataset.dur;
       updateTimingOptions();
-    }
-
-    function selectLevel(btn) {
-      btn.parentElement.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedLevel = btn.dataset.level;
     }
 
     function startTimer() {
@@ -516,7 +518,7 @@
         questions = await callGasApi({
           action: 'getQuestions',
           passcode: userPasscode,
-          level: selectedLevel,
+          courseType: selectedCourseType,
           email: userEmail,
           timing: selectedTiming
         });
@@ -684,7 +686,7 @@
           passcode: userPasscode,
           payload: {
             name: userName, email: userEmail, duration: selectedDuration,
-            timing: selectedTiming, level: selectedLevel, answers: answersArray
+            timing: selectedTiming, courseType: selectedCourseType, answers: answersArray
           }
         });
         latestResultData = res;
@@ -718,7 +720,9 @@
     }
 
     function renderResult(res) {
+      const isWh = String(res.courseType || '').includes('ワーホリ');
       document.getElementById('res-timing').textContent = res.timing;
+      document.getElementById('res-course').textContent = res.courseType;
 
       // ① 英語の準備度
       document.getElementById('res-en-total').textContent = res.englishScore;
@@ -734,7 +738,10 @@
       if (res.englishRank.imageUrl) { imgEl.src = res.englishRank.imageUrl; imgEl.classList.remove('hidden'); }
       else imgEl.classList.add('hidden');
 
-      // ② 留学準備度
+      // ② 留学・ワーホリ準備度
+      document.getElementById('res-ab-kicker').textContent = isWh
+        ? '② ワーホリ準備度（手続き・現地生活・異文化理解）'
+        : '② 留学準備度（手続き・現地生活・異文化理解）';
       document.getElementById('res-ab-total').textContent = res.studyAbroadScore;
       document.getElementById('res-ab-rank').textContent = res.studyAbroadRank.label;
       document.getElementById('res-ab-correct').textContent = res.generalCorrect;
@@ -793,7 +800,7 @@
           labels: history.map(h => h.timing),
           datasets: [
             { label: '英語の準備度(点)', data: history.map(h => h.englishScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 },
-            { label: '留学準備度(点)', data: history.map(h => h.studyAbroadScore), borderColor: '#0d9488', backgroundColor: '#0d9488', yAxisID: 'y', tension: 0.25 },
+            { label: '渡航準備度(点)', data: history.map(h => h.studyAbroadScore), borderColor: '#0d9488', backgroundColor: '#0d9488', yAxisID: 'y', tension: 0.25 },
             { label: '推定語彙数(語)', data: history.map(h => h.estVocab), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [5, 5], yAxisID: 'y1', tension: 0.25 }
           ]
         },
