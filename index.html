@@ -35,14 +35,18 @@
       text-align: center; padding: 36px 16px; background: #f8fafc;
       border: 1px solid var(--border); border-radius: 14px;
     }
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 16px; text-align: left; }
     label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
-    .privacy-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .privacy-note { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
     input[type="text"], input[type="email"], input[type="password"], select, textarea {
       width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
       border-radius: 10px; font-size: 0.98rem; font-family: inherit; background: #fff;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .id-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.06em; font-weight: 700; text-transform: uppercase;
+    }
     .btn-group-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .select-btn {
       padding: 11px 8px; border: 1.5px solid var(--border); border-radius: 10px;
@@ -142,9 +146,11 @@
     .metric-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .metric-val { font-size: 1.1rem; font-weight: 800; color: var(--text); }
     .chart-card, .mail-card {
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 18px; background: #fff;
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; margin-bottom: 18px; background: #fff;
     }
-    .mail-card { background: #f8fafc; text-align: center; }
+    .mail-card { background: #f8fafc; }
+    .mail-title { font-size: 0.95rem; font-weight: 700; text-align: center; margin-bottom: 6px; color: var(--text); }
+    .mail-desc { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 14px; }
     .mail-success {
       background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;
       padding: 12px; border-radius: 10px; font-size: 0.85rem; text-align: center; font-weight: 600;
@@ -154,6 +160,11 @@
     .ok { color: var(--success); } .ng { color: var(--danger); }
     .explanation { margin-top: 8px; padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 0.85rem; color: #334155; }
     .mascot-img { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto 8px; }
+    .id-pill {
+      display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
+      padding: 2px 10px; border-radius: 99px; font-size: 0.78rem; color: var(--muted);
+      font-weight: 700; margin-bottom: 12px;
+    }
     .hidden { display: none; }
     .loading { text-align: center; padding: 44px 0; color: var(--muted); font-weight: 600; }
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
@@ -175,7 +186,7 @@
       </div>
     </div>
 
-    <!-- スタート画面 -->
+    <!-- スタート画面（生徒IDのみ入力・個人情報非取得） -->
     <div id="screen-start" class="hidden">
       <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
@@ -190,19 +201,9 @@
       </div>
 
       <div class="form-group">
-        <label for="input-name">お名前（漢字フルネーム）</label>
-        <input type="text" id="input-name" placeholder="例：山田 太郎">
-      </div>
-
-      <div class="form-group">
-        <label for="input-email">メールアドレス（前回記録との照合用）</label>
-        <input type="email" id="input-email" placeholder="example@email.com">
-      </div>
-
-      <div class="form-group">
-        <label for="input-email-confirm">メールアドレス（確認用）</label>
-        <input type="email" id="input-email-confirm" placeholder="もう一度入力してください">
-        <p class="privacy-note">※メールアドレスは暗号化IDに変換して照合します。データベースには保存されません。</p>
+        <label for="input-student-id">生徒ID</label>
+        <input type="text" id="input-student-id" class="id-input" maxlength="40" placeholder="例：XXXX1234XXXX">
+        <p class="privacy-note">※ご案内メッセージに記載された「あなたのID」を半角英数字で入力してください。お名前やメールアドレスなどの個人情報は取得・保存しません。</p>
       </div>
 
       <div class="form-group">
@@ -277,6 +278,9 @@
     <!-- 結果画面 -->
     <div id="screen-result" class="hidden">
       <h1>診断結果（<span id="res-timing"></span>｜<span id="res-course"></span>）</h1>
+      <div style="text-align:center;">
+        <span class="id-pill">生徒ID：<span id="res-student-id"></span></span>
+      </div>
 
       <!-- スコア1：英語の準備度 -->
       <div class="score-card english">
@@ -319,18 +323,32 @@
         <canvas id="growthChart" height="190"></canvas>
       </div>
 
-      <!-- 任意メール送信 -->
+      <!-- 任意1回限りメール送信 -->
       <div class="mail-card">
         <div id="mail-action-area">
-          <p style="font-size:0.84rem; color:#334155; margin-bottom:8px;">
-            復習用に今回の結果とAIフィードバックをメールで受け取れます（任意）
+          <div class="mail-title">📧 診断結果をメールで受け取る（任意・1回のみ）</div>
+          <p class="mail-desc">
+            復習用に今回の結果とAIフィードバックを1回だけメール送信できます。<br>
+            ※入力されたメールアドレスは送信後に破棄され、システムには一切保存されません。
           </p>
+          <div id="mail-error" class="error-msg hidden"></div>
+
+          <div class="form-group">
+            <label for="result-email">送信先メールアドレス</label>
+            <input type="email" id="result-email" placeholder="example@email.com">
+          </div>
+
+          <div class="form-group">
+            <label for="result-email-confirm">送信先メールアドレス（確認用）</label>
+            <input type="email" id="result-email-confirm" placeholder="もう一度同じメールアドレスを入力">
+          </div>
+
           <button type="button" id="btn-send-mail" class="btn-primary" style="margin-top:0;" onclick="sendEmailOptional()">
-            📧 入力したメールアドレスに結果を送信する
+            1回限りで結果をメール送信する
           </button>
         </div>
         <div id="mail-done" class="mail-success hidden">
-          メールを送信しました！届かない場合は迷惑メールフォルダをご確認ください。
+          メールを送信しました！（※1回限りの送信が完了したため、入力されたメールアドレスは破棄されました。届かない場合は迷惑メールフォルダをご確認ください）
         </div>
       </div>
 
@@ -343,15 +361,15 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby3bH58btkDqwgvsdcN7wkFa1PPbEkN87yoUn2BphSbSj18lmSJQcieZCGfH2ZdAsLJpg/exec';
 
     let selectedCourseType = '留学のみ';
-    let userName = '', userEmail = '', userPasscode = '', selectedTiming = '入会時';
+    let userStudentId = '', userPasscode = '', selectedTiming = '入会時';
     let requirePasscode = false;
     let questions = [], currentIndex = 0, userAnswers = {};
     let latestResultData = null;
+    let mailAlreadySent = false;
     let recognition = null, isRecording = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 60;
 
-    // XSS対策：HTML特殊文字をエスケープ
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -470,9 +488,7 @@
 
     async function startQuiz() {
       userPasscode = document.getElementById('input-passcode').value.trim();
-      userName = document.getElementById('input-name').value.trim();
-      userEmail = document.getElementById('input-email').value.trim();
-      const emailConfirm = document.getElementById('input-email-confirm').value.trim();
+      userStudentId = document.getElementById('input-student-id').value.trim().toUpperCase();
       selectedTiming = document.getElementById('select-timing').value;
       const errEl = document.getElementById('start-error');
 
@@ -481,21 +497,12 @@
         errEl.classList.remove('hidden');
         return;
       }
-      if (!userName) {
-        errEl.textContent = 'お名前を入力してください。';
+      if (!/^[A-Z0-9_-]{4,40}$/.test(userStudentId)) {
+        errEl.textContent = '生徒IDは4〜40文字の半角英数字で入力してください。';
         errEl.classList.remove('hidden');
         return;
       }
-      if (!userEmail || !userEmail.includes('@')) {
-        errEl.textContent = '正しいメールアドレスを入力してください。';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (userEmail !== emailConfirm) {
-        errEl.textContent = '確認用メールアドレスが一致しません。';
-        errEl.classList.remove('hidden');
-        return;
-      }
+
       errEl.classList.add('hidden');
       document.getElementById('loading-text').textContent = '確認して問題を準備しています...';
       showScreen('screen-loading');
@@ -505,11 +512,12 @@
           action: 'getQuestions',
           passcode: userPasscode,
           courseType: selectedCourseType,
-          email: userEmail,
+          studentId: userStudentId,
           timing: selectedTiming
         });
         currentIndex = 0;
         userAnswers = {};
+        mailAlreadySent = false;
         startTimer();
         renderQuestion();
         showScreen('screen-quiz');
@@ -677,8 +685,11 @@
           action: 'submitQuiz',
           passcode: userPasscode,
           payload: {
-            name: userName, email: userEmail, duration: '-',
-            timing: selectedTiming, courseType: selectedCourseType, answers: answersArray
+            studentId: userStudentId,
+            duration: '-',
+            timing: selectedTiming,
+            courseType: selectedCourseType,
+            answers: answersArray
           }
         });
         latestResultData = res;
@@ -691,7 +702,28 @@
     }
 
     async function sendEmailOptional() {
+      if (mailAlreadySent) return;
+
+      const emailInput = document.getElementById('result-email');
+      const emailConfirmInput = document.getElementById('result-email-confirm');
+      const errEl = document.getElementById('mail-error');
       const btn = document.getElementById('btn-send-mail');
+
+      const email = emailInput.value.trim();
+      const emailConfirm = emailConfirmInput.value.trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = '正しいメールアドレスを入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (email !== emailConfirm) {
+        errEl.textContent = '確認用メールアドレスが一致しません。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
       btn.disabled = true;
       btn.textContent = '送信中...';
 
@@ -699,15 +731,21 @@
         await callGasApi({
           action: 'sendEmail',
           passcode: userPasscode,
-          email: userEmail,
+          email: email,
+          mailToken: latestResultData.mailToken,
           resultData: latestResultData
         });
+        mailAlreadySent = true;
+        // ブラウザメモリ上の入力値も即時クリア
+        emailInput.value = '';
+        emailConfirmInput.value = '';
         document.getElementById('mail-action-area').classList.add('hidden');
         document.getElementById('mail-done').classList.remove('hidden');
       } catch (err) {
-        alert('送信に失敗しました: ' + err.message);
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
         btn.disabled = false;
-        btn.textContent = '📧 入力したメールアドレスに結果を送信する';
+        btn.textContent = '1回限りで結果をメール送信する';
       }
     }
 
@@ -715,8 +753,8 @@
       const isWh = String(res.courseType || '').includes('ワーホリ');
       document.getElementById('res-timing').textContent = res.timing;
       document.getElementById('res-course').textContent = res.courseType;
+      document.getElementById('res-student-id').textContent = res.studentId;
 
-      // ① 英語の準備度
       document.getElementById('res-en-total').textContent = res.englishScore;
       document.getElementById('res-en-rank').textContent = res.englishRank.label;
       document.getElementById('res-en-msg').textContent = res.englishRank.message;
@@ -726,7 +764,6 @@
       document.getElementById('res-words').textContent = res.avgWords;
       document.getElementById('res-cefr').textContent = res.cefr;
 
-      // GitHub上の画像ファイルへ直接マッピング
       const imgEl = document.getElementById('res-img');
       const rankImgMap = {
         A: './03.png',
@@ -742,7 +779,6 @@
         imgEl.classList.add('hidden');
       }
 
-      // ② 留学・ワーホリ準備度
       document.getElementById('res-ab-kicker').textContent = isWh
         ? '② ワーホリ準備度（手続き・現地生活・異文化理解）'
         : '② 留学準備度（手続き・現地生活・異文化理解）';
@@ -750,7 +786,6 @@
       document.getElementById('res-ab-rank').textContent = res.studyAbroadRank.label;
       document.getElementById('res-ab-correct').textContent = res.generalCorrect;
 
-      // 前回比バッジ
       const enDiffEl = document.getElementById('res-en-diff');
       const abDiffEl = document.getElementById('res-ab-diff');
       if (res.diff) {
