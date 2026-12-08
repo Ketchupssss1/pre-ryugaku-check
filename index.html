@@ -250,6 +250,7 @@
     <!-- 初期ローディング -->
     <div id="screen-loading" class="loading">
       <p id="loading-text">診断画面を読み込んでいます...</p>
+      <p id="loading-sub" style="font-size:0.82rem; font-weight:400; margin-top:8px;"></p>
     </div>
 
     <!-- 受付停止・期限外画面 -->
@@ -338,23 +339,19 @@
         </div>
 
         <div id="sp-timer-bar" class="sp-timer-bar">
-          <span>⏱ 回答時間（1分間）</span>
-          <span id="sp-timer-text">残り 01:00</span>
+          <span>⏱ 回答時間（30秒間）</span>
+          <span id="sp-timer-text">残り 00:30</span>
         </div>
 
-        <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
+        <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（30秒スタート）</button>
 
         <div id="mic-fallback-box" class="fallback-box hidden">
           <p id="mic-fallback-msg" style="font-weight:700; margin-bottom:6px;"></p>
-          <button type="button" class="audio-btn" style="border-color:#16a34a; color:#15803d;" onclick="startSpeakingTimer()">⏱ 1分タイマーをスタートする</button>
+          <button type="button" class="audio-btn" style="border-color:#16a34a; color:#15803d;" onclick="startSpeakingTimer()">⏱ 30秒タイマーをスタートする</button>
         </div>
 
         <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">英語で回答を入力（スマホ／PCのキーボード音声入力またはタイピングOK）</label>
-        <textarea id="sp-textarea" rows="4" maxlength="1500" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
-        <p class="voice-warning">
-          ※音声入力では句読点（ピリオドやカンマ）、固有名詞（名前や地名など）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
-        </p>
-      </div>
+        <textarea id="sp-textarea" rows="4" maxlength="1500" placeholder="30秒間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
 
       <div class="nav-row">
         <button type="button" id="btn-prev" class="btn-secondary" onclick="prevQuestion()">戻る</button>
@@ -547,7 +544,7 @@
     let mailAlreadySent = false;
     let recognition = null, isRecording = false, userStoppedMic = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
-    let spTimerInterval = null, spRemainingSec = 60;
+    let spTimerInterval = null, spRemainingSec = 30;
     let micUnavailableReason = '';
 
     function openCriteriaModal(focusSection) {
@@ -670,33 +667,33 @@
     }
 
     function resetSpeakingTimer() {
-      stopSpeakingTimer();
-      spRemainingSec = 60;
-      const bar = document.getElementById('sp-timer-bar');
-      const txt = document.getElementById('sp-timer-text');
-      if (bar) bar.classList.remove('urgent');
-      if (txt) txt.textContent = '残り 01:00';
-    }
+    stopSpeakingTimer();
+    spRemainingSec = 30;
+    const bar = document.getElementById('sp-timer-bar');
+    const txt = document.getElementById('sp-timer-text');
+    if (bar) bar.classList.remove('urgent');
+    if (txt) txt.textContent = '残り 00:30';
+  }
 
-    function startSpeakingTimer() {
-      if (spTimerInterval) return;
-      const bar = document.getElementById('sp-timer-bar');
-      const txt = document.getElementById('sp-timer-text');
-      spTimerInterval = setInterval(() => {
-        if (spRemainingSec > 0) {
-          spRemainingSec--;
-          const m = String(Math.floor(spRemainingSec / 60)).padStart(2, '0');
-          const s = String(spRemainingSec % 60).padStart(2, '0');
-          txt.textContent = `残り ${m}:${s}`;
-          if (spRemainingSec <= 10) bar.classList.add('urgent');
-        }
-        if (spRemainingSec <= 0) {
-          txt.textContent = '1分終了！';
-          stopMic();
-          stopSpeakingTimer();
-        }
-      }, 1000);
-    }
+  function startSpeakingTimer() {
+    if (spTimerInterval) return;
+    const bar = document.getElementById('sp-timer-bar');
+    const txt = document.getElementById('sp-timer-text');
+    spTimerInterval = setInterval(() => {
+      if (spRemainingSec > 0) {
+        spRemainingSec--;
+        const m = String(Math.floor(spRemainingSec / 60)).padStart(2, '0');
+        const s = String(spRemainingSec % 60).padStart(2, '0');
+        txt.textContent = `残り ${m}:${s}`;
+        if (spRemainingSec <= 10) bar.classList.add('urgent');
+      }
+      if (spRemainingSec <= 0) {
+        txt.textContent = '30秒終了！';
+        stopMic();
+        stopSpeakingTimer();
+      }
+    }, 1000);
+  }
 
     function stopSpeakingTimer() {
       if (spTimerInterval) { clearInterval(spTimerInterval); spTimerInterval = null; }
@@ -969,11 +966,12 @@
     }
 
     async function submitAll() {
-      stopMic();
-      stopSpeakingTimer();
-      stopTimer();
-      document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
-      showScreen('screen-loading');
+    stopMic();
+    stopSpeakingTimer();
+    stopTimer();
+    document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
+    document.getElementById('loading-sub').textContent = '※混雑時は最大1分ほどかかる場合があります。画面を閉じずにそのままお待ちください。';
+    showScreen('screen-loading');
 
       const answersArray = questions.map(q => ({
         type: q.type,
