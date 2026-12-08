@@ -25,7 +25,12 @@
       padding: 28px 24px; margin-top: 12px;
     }
     h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
-    .subtitle { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
+    .subtitle { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 14px; }
+    .purpose-banner {
+      background: #fefce8; color: #854d0e; border: 1px solid #fde047;
+      border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.5;
+      margin-bottom: 14px; text-align: left;
+    }
     .deadline-banner {
       background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
       border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;
@@ -186,6 +191,10 @@
     .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
     .metric-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; }
     .metric-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .ai-disclaimer-note {
+      margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid #dbeafe;
+      border-radius: 8px; font-size: 0.75rem; color: #475569; line-height: 1.45; text-align: left;
+    }
     .chart-card, .mail-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; margin-bottom: 18px; background: #fff;
     }
@@ -211,9 +220,9 @@
       font-weight: 700; margin-bottom: 8px;
     }
 
-    /* 判定基準モーダル */
+    /* モーダル共通（判定基準・スピーキング開始前ガイド） */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
       display: flex; justify-content: center; align-items: center;
       padding: 16px; z-index: 1000;
     }
@@ -221,7 +230,7 @@
     .modal-dialog {
       width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
       background: #fff; border-radius: 16px; padding: 22px 20px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: left;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.22); text-align: left;
     }
     .modal-header {
       display: flex; justify-content: space-between; align-items: center;
@@ -245,6 +254,13 @@
     }
     .crit-table th { background: #f8fafc; font-weight: 700; color: #334155; }
     .crit-note { font-size: 0.78rem; color: #475569; line-height: 1.5; margin-top: 6px; }
+    .sp-intro-list {
+      list-style: none; padding: 0; margin: 10px 0 14px;
+    }
+    .sp-intro-list li {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 0.86rem; color: #1e293b;
+    }
 
     .hidden { display: none; }
     .loading { text-align: center; padding: 44px 0; color: var(--muted); font-weight: 600; }
@@ -273,6 +289,11 @@
       <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
       <p class="subtitle">渡航準備（5問）・語彙チェック・30秒AIスピーキング（3問）で、総合準備度を診断します。</p>
+
+      <div class="purpose-banner">
+        <strong>📌 本診断の目的と判定について：</strong><br>
+        語彙数・英語力目安（CEFR）・スピーキング評価は、厳密な語学試験のスコアを保証するものではなく、<strong>AIを活用した現在の成長目安の把握および渡航前の学習モチベーション管理</strong>を目的としています。
+      </div>
 
       <div id="deadline-banner" class="deadline-banner hidden"></div>
       <div class="env-notice">
@@ -451,6 +472,10 @@
           <span>現在の英語力目安：<strong id="res-cefr" style="color:var(--text);"></strong></span>
           <button type="button" class="help-btn" title="CEFR英語力目安の基準を見る" onclick="openCriteriaModal('cefr')">?</button>
         </div>
+
+        <div class="ai-disclaimer-note">
+          ※語彙数・スピーキング評価・CEFR英語力目安は、厳密な語学試験のスコアではなく、<strong>AIを活用した学習目安および渡航前のモチベーション管理</strong>を目的として算出しています。
+        </div>
       </div>
 
       <!-- 成長推移グラフ -->
@@ -493,12 +518,50 @@
     </div>
   </div>
 
+  <!-- スピーキングテスト開始前ポップアップ -->
+  <div id="speaking-intro-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🎤 ここからAIスピーキングテスト（全3問）</div>
+      </div>
+      <p style="font-size:0.86rem; color:#334155; line-height:1.55;">
+        次の画面から英語でのスピーキングパートが始まります。始める前に以下のポイントを確認してください。
+      </p>
+      <ul class="sp-intro-list">
+        <li>
+          <strong>⏱ 1問あたり30秒間で回答します</strong><br>
+          マイクボタン（またはタイマー開始）を押すと30秒のカウントダウンが始まります。まずは英語で話してみましょう！
+        </li>
+        <li>
+          <strong>💡 「回答のポイント」の2要素に触れましょう</strong><br>
+          各問題に表示される黄色のヒント（①〜 ②〜）を両方盛り込むとスコアが伸びやすくなります。
+        </li>
+        <li>
+          <strong>🤖 AIによる目安判定です（完璧な文法でなくてOK）</strong><br>
+          本テストは厳密な試験ではなく、渡航前の成長目安・モチベーション管理が目的です。音声認識による句読点や固有名詞の誤変換は減点されません。
+        </li>
+        <li>
+          <strong>⌨ 声を出せない環境でも受験できます</strong><br>
+          外出先などで声を出せない場合は、入力欄へのタイピングや端末キーボードの音声入力で回答できます。
+        </li>
+      </ul>
+      <button type="button" class="btn-primary" style="margin-top:0;" onclick="confirmSpeakingIntro()">
+        確認してスピーキングテストを始める
+      </button>
+    </div>
+  </div>
+
   <!-- 判定基準モーダル -->
   <div id="criteria-modal" class="modal-backdrop hidden" onclick="closeCriteriaModal(event)">
     <div class="modal-dialog" onclick="event.stopPropagation()">
       <div class="modal-header">
         <div class="modal-title">📋 採点・判定基準ガイド</div>
         <button type="button" class="modal-close" onclick="closeCriteriaModal()">閉じる ✕</button>
+      </div>
+
+      <div class="purpose-banner" style="margin-bottom:14px;">
+        <strong>本診断の位置づけについて：</strong><br>
+        語彙・英語力目安（CEFR）・スピーキング評価は、厳密に英語力を測定する試験ではなく、<strong>AIを活用した現在の成長目安の把握および留学前のモチベーション管理</strong>を目的としています。
       </div>
 
       <div id="crit-sec-overall" class="crit-section">
@@ -572,7 +635,7 @@
       <div id="crit-sec-cefr" class="crit-section" style="margin-bottom:0;">
         <h3>現在の英語力目安（CEFR）の認定基準</h3>
         <p class="crit-note" style="margin-bottom:6px;">
-          単語を知っているだけでなく<strong>「実際に話して伝える力・文法力」</strong>が伴っているかを重視し、以下の条件をすべて満たしたレベルを表示します。
+          単語を知っているだけでなく<strong>「実際に話して伝える力・文法力」</strong>が伴っているかを重視し、以下の条件をすべて満たしたレベルを学習目安として表示します。
         </p>
         <table class="crit-table">
           <thead>
@@ -599,6 +662,7 @@
     let questions = [], currentIndex = 0, userAnswers = {};
     let latestResultData = null;
     let mailAlreadySent = false;
+    let speakingIntroShown = false;
     let recognition = null, isRecording = false, userStoppedMic = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 30;
@@ -618,6 +682,11 @@
       if (!e || e.target === document.getElementById('criteria-modal')) {
         document.getElementById('criteria-modal').classList.add('hidden');
       }
+    }
+
+    function confirmSpeakingIntro() {
+      speakingIntroShown = true;
+      document.getElementById('speaking-intro-modal').classList.add('hidden');
     }
 
     function detectMicAvailability() {
@@ -790,6 +859,7 @@
         currentIndex = 0;
         userAnswers = {};
         mailAlreadySent = false;
+        speakingIntroShown = false;
         startTimer();
         renderQuestion();
         showScreen('screen-quiz');
@@ -857,6 +927,11 @@
         document.getElementById('vocab-count').textContent = `選択中：${selectedArr.length} / ${q.words.length}語`;
         nextBtn.disabled = false;
       } else {
+        // 最初のスピーキング問題に到達したとき1回だけ事前案内ポップアップを表示
+        if (!speakingIntroShown) {
+          document.getElementById('speaking-intro-modal').classList.remove('hidden');
+        }
+
         document.getElementById('sp-situation').textContent = q.situation;
         document.getElementById('sp-prompt').textContent = `"${q.promptEn}"`;
         const criteriaEl = document.getElementById('sp-criteria');
@@ -1096,6 +1171,17 @@
     }
 
     function renderResult(res) {
+      if (res.overallScore === undefined) {
+        res.overallScore = Math.round((Number(res.studyAbroadScore) || 0) * 0.3 + (Number(res.englishScore) || 0) * 0.7);
+      }
+      if (!res.overallRank) {
+        const s = res.overallScore;
+        res.overallRank = s >= 85 ? { label: 'A判定（渡航準備バッチリ！）', message: '' }
+          : s >= 70 ? { label: 'B判定（順調に準備が進んでいます）', message: '' }
+          : s >= 50 ? { label: 'C判定（ここからラストスパート！）', message: '' }
+          : { label: 'D判定（今のうちに基礎から準備しよう）', message: '' };
+      }
+
       const isWh = String(res.courseType || '').includes('ワーホリ');
       const prepShortName = isWh ? 'ワーホリ準備度' : '留学準備度';
 
