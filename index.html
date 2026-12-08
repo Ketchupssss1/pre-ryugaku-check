@@ -137,26 +137,49 @@
     }
     .nav-row { display: flex; gap: 10px; margin-top: 16px; }
     .score-card {
+      position: relative;
       text-align: center; background: #f8fafc; border-radius: 14px;
       padding: 20px 16px; margin-bottom: 14px; border: 1.5px solid var(--border);
     }
     .score-card.english { border-color: #bfdbfe; background: #f8fbff; }
     .score-card.abroad { border-color: #99f6e4; background: #f4fbfa; }
+    .kicker-row {
+      display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px;
+    }
     .card-kicker {
       display: inline-block; font-size: 0.78rem; font-weight: 700;
-      padding: 3px 12px; border-radius: 99px; margin-bottom: 8px;
+      padding: 3px 12px; border-radius: 99px;
     }
     .kicker-en { background: #dbeafe; color: #1e40af; }
     .kicker-ab { background: #ccfbf1; color: #115e59; }
+    .help-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #fff; border: 1.5px solid #94a3b8; color: #334155;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      transition: all 0.15s; line-height: 1; flex-shrink: 0;
+    }
+    .help-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .criteria-banner-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 99px;
+      padding: 5px 14px; font-size: 0.8rem; font-weight: 700; color: #334155;
+      cursor: pointer; margin-bottom: 14px;
+    }
+    .criteria-banner-link:hover { border-color: var(--primary); color: var(--primary); }
     .score-big { font-size: 2.35rem; font-weight: 800; line-height: 1.2; }
     .diff-badge {
       display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 0.8rem;
       font-weight: 700; background: #dcfce7; color: #166534; margin-top: 6px;
     }
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    .metric-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .metric-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-    .metric-val { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .metrics-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    @media (max-width: 480px) {
+      .metrics-grid-3 { grid-template-columns: 1fr; }
+    }
+    .metric-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; }
+    .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .metric-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .chart-card, .mail-card {
       border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px; margin-bottom: 18px; background: #fff;
     }
@@ -168,15 +191,55 @@
       padding: 12px; border-radius: 10px; font-size: 0.85rem; text-align: center; font-weight: 600;
     }
     .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-size: 0.9rem; }
-    .review-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; flex-wrap: wrap; }
     .ok { color: var(--success); } .ng { color: var(--danger); }
     .explanation { margin-top: 8px; padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 0.85rem; color: #334155; }
+    .grammar-box {
+      margin-top: 8px; padding: 9px 10px; background: #eff6ff; border-left: 3px solid var(--primary);
+      border-radius: 6px; font-size: 0.83rem; color: #1e3a8a;
+    }
     .mascot-img { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto 8px; }
     .id-pill {
       display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
       padding: 2px 10px; border-radius: 99px; font-size: 0.78rem; color: var(--muted);
-      font-weight: 700; margin-bottom: 12px;
+      font-weight: 700; margin-bottom: 8px;
     }
+
+    /* 判定基準モーダル */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; justify-content: center; align-items: center;
+      padding: 16px; z-index: 1000;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-dialog {
+      width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 16px; padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: left;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .modal-close {
+      background: var(--bg); border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--text);
+    }
+    .crit-section { margin-bottom: 16px; }
+    .crit-section h3 {
+      font-size: 0.9rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 6px; border-left: 3px solid var(--primary); padding-left: 8px;
+    }
+    .crit-table {
+      width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px;
+    }
+    .crit-table th, .crit-table td {
+      border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: top;
+    }
+    .crit-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .crit-note { font-size: 0.78rem; color: #475569; line-height: 1.5; margin-top: 6px; }
+
     .hidden { display: none; }
     .loading { text-align: center; padding: 44px 0; color: var(--muted); font-weight: 600; }
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
@@ -202,11 +265,11 @@
     <div id="screen-start" class="hidden">
       <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
-      <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、英語と渡航の準備度をそれぞれ測定します。</p>
+      <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、語彙・伝達力・文法と渡航準備度を測定します。</p>
 
       <div id="deadline-banner" class="deadline-banner hidden"></div>
       <div class="env-notice">
-        <strong>📱 推奨環境：</strong>PCは <strong>Google Chrome</strong>、スマホは <strong>Safari（iPhone）または Chrome（Android）</strong> で直接開いてください。<br>
+        <strong>📱 推奨環境：</strong>PCは <strong>Google Chrome / Edge</strong>、スマホは <strong>Safari（iPhone）または Chrome（Android）</strong> で直接開いてください。<br>
         ※LINE等のアプリ内ブラウザや埋め込み画面ではマイクが制限される場合があります（制限時はタイピング／端末音声入力に自動切替します）。
       </div>
 
@@ -279,10 +342,8 @@
           <span id="sp-timer-text">残り 01:00</span>
         </div>
 
-        <!-- マイク対応環境用ボタン -->
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
 
-        <!-- マイク非対応／制限環境用の自動切替ガイド -->
         <div id="mic-fallback-box" class="fallback-box hidden">
           <p id="mic-fallback-msg" style="font-weight:700; margin-bottom:6px;"></p>
           <button type="button" class="audio-btn" style="border-color:#16a34a; color:#15803d;" onclick="startSpeakingTimer()">⏱ 1分タイマーをスタートする</button>
@@ -305,36 +366,55 @@
     <div id="screen-result" class="hidden">
       <h1>診断結果（<span id="res-timing"></span>｜<span id="res-course"></span>）</h1>
       <div style="text-align:center;">
-        <span class="id-pill">生徒ID：<span id="res-student-id"></span></span>
+        <div><span class="id-pill">生徒ID：<span id="res-student-id"></span></span></div>
+        <button type="button" class="criteria-banner-link" onclick="openCriteriaModal('all')">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;font-size:0.75rem;">?</span>
+          採点・判定基準を見る
+        </button>
       </div>
 
       <!-- スコア1：英語の準備度 -->
       <div class="score-card english">
-        <span class="card-kicker kicker-en">① 英語の準備度</span>
+        <div class="kicker-row">
+          <span class="card-kicker kicker-en">① 英語の準備度</span>
+          <button type="button" class="help-btn" title="英語の準備度の判定基準を見る" onclick="openCriteriaModal('english')">?</button>
+        </div>
         <img id="res-img" class="mascot-img hidden" src="" alt="結果イラスト" onerror="this.classList.add('hidden')">
         <div class="score-big" style="color:var(--primary);"><span id="res-en-total">0</span> / 100 点</div>
         <div id="res-en-diff" class="diff-badge hidden"></div>
         <div id="res-en-rank" style="font-size:1.02rem; font-weight:700; margin:8px 0;"></div>
         <p id="res-en-msg" style="font-size:0.85rem; color:#475569;"></p>
 
-        <div class="metrics-grid">
+        <div class="metrics-grid-3">
           <div class="metric-box">
-            <div class="metric-label">語彙力チェック / 推定語彙</div>
-            <div class="metric-val"><span id="res-voc">0</span>/50点（約<span id="res-vocab-est">0</span>語）</div>
+            <div class="metric-label">語彙力チェック</div>
+            <div class="metric-val"><span id="res-voc">0</span> / 40点</div>
+            <div class="metric-sub">推定 約<span id="res-vocab-est">0</span>語</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">スピーキング / 発話量</div>
-            <div class="metric-val"><span id="res-sp">0</span>/50点（平均<span id="res-words">0</span>語）</div>
+            <div class="metric-label">スピーキング伝達力</div>
+            <div class="metric-val"><span id="res-sp">0</span> / 35点</div>
+            <div class="metric-sub">平均 <span id="res-words">0</span>語/問</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">文法正確性</div>
+            <div class="metric-val"><span id="res-gram">0</span> / 25点</div>
+            <div class="metric-sub">時制・語順・文構造</div>
           </div>
         </div>
-        <div style="margin-top:8px; font-size:0.8rem; color:var(--muted); font-weight:600;">
-          現在の英語力目安：<strong id="res-cefr" style="color:var(--text);"></strong>
+
+        <div style="margin-top:10px; font-size:0.82rem; color:var(--muted); font-weight:600; display:flex; justify-content:center; align-items:center; gap:6px;">
+          <span>現在の英語力目安：<strong id="res-cefr" style="color:var(--text);"></strong></span>
+          <button type="button" class="help-btn" title="CEFR英語力目安の基準を見る" onclick="openCriteriaModal('cefr')">?</button>
         </div>
       </div>
 
       <!-- スコア2：渡航（留学・ワーホリ）準備度 -->
       <div class="score-card abroad">
-        <span class="card-kicker kicker-ab" id="res-ab-kicker">② 留学準備度（手続き・現地生活・異文化理解）</span>
+        <div class="kicker-row">
+          <span class="card-kicker kicker-ab" id="res-ab-kicker">② 留学準備度（手続き・現地生活・異文化理解）</span>
+          <button type="button" class="help-btn" title="渡航準備度の判定基準を見る" onclick="openCriteriaModal('abroad')">?</button>
+        </div>
         <div class="score-big" style="color:var(--accent);"><span id="res-ab-total">0</span> / 100 点</div>
         <div id="res-ab-diff" class="diff-badge hidden"></div>
         <div id="res-ab-rank" style="font-size:1rem; font-weight:700; margin-top:6px;"></div>
@@ -354,7 +434,7 @@
         <div id="mail-action-area">
           <div class="mail-title">📧 診断結果をメールで受け取る（任意・1回のみ）</div>
           <p class="mail-desc">
-            復習用に今回の結果とAIフィードバックを1回だけメール送信できます。<br>
+            復習用に今回の結果とAIフィードバック・文法添削を1回だけメール送信できます。<br>
             ※入力されたメールアドレスは送信後に破棄され、システムには一切保存されません。
           </p>
           <div id="mail-error" class="error-msg hidden"></div>
@@ -378,8 +458,81 @@
         </div>
       </div>
 
-      <h2 style="font-size:1rem; margin-bottom:12px;">振り返り・AIフィードバック</h2>
+      <h2 style="font-size:1rem; margin-bottom:12px;">振り返り・AIフィードバック＆文法チェック</h2>
       <div id="res-details"></div>
+    </div>
+  </div>
+
+  <!-- 判定基準モーダル -->
+  <div id="criteria-modal" class="modal-backdrop hidden" onclick="closeCriteriaModal(event)">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">📋 採点・判定基準ガイド</div>
+        <button type="button" class="modal-close" onclick="closeCriteriaModal()">閉じる ✕</button>
+      </div>
+
+      <div id="crit-sec-english" class="crit-section">
+        <h3>① 英語の準備度（100点満点）の内訳とA〜D判定</h3>
+        <table class="crit-table">
+          <thead>
+            <tr><th>評価項目</th><th>配点</th><th>測定方法・採点基準</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>語彙力チェック</strong></td>
+              <td><strong>40点</strong></td>
+              <td>基礎・留学生活・発展の計45語から「すぐに意味が言える単語」を選択。難易度に応じた重み付けで算出します。</td>
+            </tr>
+            <tr>
+              <td><strong>スピーキング伝達力</strong></td>
+              <td><strong>35点</strong></td>
+              <td>1分間スピーキング3問（各10点満点×3問を35点換算）。質問の意図に沿った具体性・表現の自然さをAIが評価します。</td>
+            </tr>
+            <tr>
+              <td><strong>文法正確性</strong></td>
+              <td><strong>25点</strong></td>
+              <td>スピーキング3問の英文（各5点満点×3問を25点換算）から、時制・語順・主語と動詞の一致・冠詞・前置詞の正確さをAIが判定します。</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="crit-note">
+          <strong>ランク判定：</strong>A判定（85点以上）／ B判定（70〜84点）／ C判定（50〜69点）／ D判定（49点以下）<br>
+          ※音声認識による句読点（ピリオド・カンマ）や大文字・小文字、固有名詞の変換誤りは減点対象外です。
+        </p>
+      </div>
+
+      <div id="crit-sec-cefr" class="crit-section">
+        <h3>現在の英語力目安（CEFR）の認定基準</h3>
+        <p class="crit-note" style="margin-bottom:6px;">
+          単語を知っているだけでなく<strong>「実際に話して伝える力・文法力」</strong>が伴っているかを重視し、以下の条件をすべて満たしたレベルを表示します。
+        </p>
+        <table class="crit-table">
+          <thead>
+            <tr><th>CEFR目安</th><th>英語準備度</th><th>伝達力(35)</th><th>文法(25)</th><th>推定語彙</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>C1相当（上級）</strong></td><td>88点以上</td><td>29点以上</td><td>21点以上</td><td>4,000語以上</td></tr>
+            <tr><td><strong>B2相当（中上級）</strong></td><td>75点以上</td><td>24点以上</td><td>18点以上</td><td>3,200語以上</td></tr>
+            <tr><td><strong>B1相当（中級・自立）</strong></td><td>58点以上</td><td>18点以上</td><td>14点以上</td><td>2,300語以上</td></tr>
+            <tr><td><strong>A2相当（初中級）</strong></td><td>38点以上</td><td>12点以上</td><td>9点以上</td><td>1,400語以上</td></tr>
+            <tr><td><strong>A1相当（初級・基礎）</strong></td><td colspan="4">上記未満（まずは基礎語彙と基本文型の定着を目指します）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="crit-sec-abroad" class="crit-section" style="margin-bottom:0;">
+        <h3>② 渡航（留学・ワーホリ）準備度（100点満点）</h3>
+        <table class="crit-table">
+          <thead>
+            <tr><th>ランク</th><th>点数（正答数）</th><th>評価の目安</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A判定</strong></td><td>80〜100点（4〜5問正解）</td><td>渡航手続き・現地生活・異文化理解が十分に身についています。</td></tr>
+            <tr><td><strong>B判定</strong></td><td>60点（3問正解）</td><td>基本は押さえられています。間違えた項目の解説を確認しましょう。</td></tr>
+            <tr><td><strong>C判定</strong></td><td>0〜40点（0〜2問正解）</td><td>渡航前の手続きや現地マナーについて事前の復習が必要です。</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -397,7 +550,21 @@
     let spTimerInterval = null, spRemainingSec = 60;
     let micUnavailableReason = '';
 
-    // 起動時にマイク利用可否（iframe埋め込み・非対応ブラウザ）を自動判定
+    function openCriteriaModal(focusSection) {
+      const modal = document.getElementById('criteria-modal');
+      modal.classList.remove('hidden');
+      if (focusSection && focusSection !== 'all') {
+        const target = document.getElementById('crit-sec-' + focusSection);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function closeCriteriaModal(e) {
+      if (!e || e.target === document.getElementById('criteria-modal')) {
+        document.getElementById('criteria-modal').classList.add('hidden');
+      }
+    }
+
     function detectMicAvailability() {
       let inIframe = false;
       try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
@@ -744,7 +911,7 @@
       stopMic();
       stopSpeakingTimer();
       stopTimer();
-      document.getElementById('loading-text').textContent = 'AIがスピーキングを採点し、準備度レポートを作成しています...';
+      document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
       showScreen('screen-loading');
 
       const answersArray = questions.map(q => ({
@@ -834,7 +1001,8 @@
       document.getElementById('res-en-msg').textContent = res.englishRank.message;
       document.getElementById('res-voc').textContent = res.vocabScore;
       document.getElementById('res-vocab-est').textContent = res.estVocab.toLocaleString();
-      document.getElementById('res-sp').textContent = res.speakingScore50;
+      document.getElementById('res-sp').textContent = res.speakingScore35;
+      document.getElementById('res-gram').textContent = res.grammarScore25;
       document.getElementById('res-words').textContent = res.avgWords;
       document.getElementById('res-cefr').textContent = res.cefr;
 
@@ -891,13 +1059,17 @@
         } else {
           return `
             <div class="review-item">
-              <div class="review-head"><span>[スピーキング：${escapeHtml(r.tag)}]</span><span style="color:var(--primary);">${Number(r.score) || 0} / ${Number(r.maxScore) || 15}点（${Number(r.wordCount) || 0}語）</span></div>
+              <div class="review-head">
+                <span>[スピーキング：${escapeHtml(r.tag)}]</span>
+                <span style="color:var(--primary);">${Number(r.score) || 0} / ${Number(r.maxScore) || 15}点（伝達${Number(r.commScore) || 0}/10・文法${Number(r.grammarScore) || 0}/5｜${Number(r.wordCount) || 0}語）</span>
+              </div>
               <p style="font-size:0.84rem; color:#475569; margin-bottom:4px;">${escapeHtml(r.situation)}</p>
               <p style="font-weight:600; margin-bottom:6px;">質問：${escapeHtml(r.promptEn)}</p>
               <p>あなたの回答：${escapeHtml(r.userText)}</p>
               <div class="explanation">
-                <strong>AIフィードバック：</strong>${escapeHtml(r.feedback)}<br><br>
-                <strong>模範解答例：</strong>${escapeHtml(r.modelAnswer)}
+                <strong>AIフィードバック：</strong>${escapeHtml(r.feedback)}
+                ${r.grammarFeedback ? `<div class="grammar-box"><strong>📝 文法チェック：</strong>${escapeHtml(r.grammarFeedback)}</div>` : ''}
+                <div style="margin-top:8px;"><strong>模範解答例：</strong>${escapeHtml(r.modelAnswer)}</div>
               </div>
             </div>`;
         }
