@@ -545,7 +545,7 @@
     let questions = [], currentIndex = 0, userAnswers = {};
     let latestResultData = null;
     let mailAlreadySent = false;
-    let recognition = null, isRecording = false, chartInstance = null;
+    let recognition = null, isRecording = false, userStoppedMic = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 60;
     let micUnavailableReason = '';
@@ -837,7 +837,7 @@
     }
 
     function toggleMic() {
-      if (isRecording) { stopMic(); stopSpeakingTimer(); return; }
+      if (isRecording) { stopMic(true); stopSpeakingTimer(); return; }
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
         switchToFallbackMode('お使いのブラウザは音声認識に非対応のため、タイマー＋手入力（または端末音声入力）モードに切り替えました。');
@@ -846,14 +846,30 @@
       }
       if (spRemainingSec <= 0) resetSpeakingTimer();
 
+      userStoppedMic = false;
+      isRecording = true;
+      startSpeakingTimer();
+
+      const btn = document.getElementById('btn-mic');
+      btn.textContent = '⏹ 録音中...（タップして停止）';
+      btn.classList.add('recording');
+
+      startRecognitionSession();
+    }
+
+    function startRecognitionSession() {
+      if (!isRecording || userStoppedMic || spRemainingSec <= 0) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const ta = document.getElementById('sp-textarea');
+      // 再開するたびに、それまで確定した文章の後ろに追記する
+      let baseText = ta.value ? ta.value.trim() + ' ' : '';
+
       try {
         recognition = new SpeechRecognition();
         recognition.lang = 'en-US';
         recognition.interimResults = true;
         recognition.continuous = true;
-
-        const ta = document.getElementById('sp-textarea');
-        let baseText = ta.value ? ta.value + ' ' : '';
 
         recognition.onresult = (e) => {
           let transcript = '';
@@ -861,17 +877,17 @@
           ta.value = (baseText + transcript).trim();
           onSpeakingInput();
         };
-        recognition.onerror = (e) => recognition.onerror = (e) => {
-          const wasRecording = isRecording;
-          const hasText = ta.value.trim().length > 0;
-          stopMic();
 
-          // 1分タイマー終了時や手動停止時にブラウザ仕様で出る終了エラーは無視する
-          if (spRemainingSec <= 0 || !wasRecording) {
+        recognition.onerror = (e) => {
+          const hasText = ta.value.trim().length > 0;
+
+          // 無音タイムアウト（no-speech）やタイマー終了時・手動停止時はエラー扱いにしない
+          if (e.error === 'no-speech' || spRemainingSec <= 0 || userStoppedMic) {
             return;
           }
 
-          // すでに少しでも音声入力できていた場合は、マイクボタンを消さずに停止だけ行う
+          stopMic(true);
+
           if (hasText) {
             return;
           }
@@ -885,28 +901,35 @@
           switchToFallbackMode(msg);
           startSpeakingTimer();
         };
-        recognition.onend = () => { stopMic(); };
-        recognition.start();
-        isRecording = true;
-        startSpeakingTimer();
 
-        const btn = document.getElementById('btn-mic');
-        btn.textContent = '⏹ 録音中...（タップして停止）';
-        btn.classList.add('recording');
+        // ブラウザが無音などで自動終了した場合、残り時間があれば即座に再接続する
+        recognition.onend = () => {
+          if (isRecording && !userStoppedMic && spRemainingSec > 0) {
+            setTimeout(() => startRecognitionSession(), 150);
+          } else {
+            stopMic(true);
+          }
+        };
+
+        recognition.start();
       } catch (err) {
-        stopMic();
-        switchToFallbackMode('マイクを起動できませんでした。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。');
-        startSpeakingTimer();
+        stopMic(true);
+        if (ta.value.trim().length === 0) {
+          switchToFallbackMode('マイクを起動できませんでした。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。');
+          startSpeakingTimer();
+        }
       }
     }
 
-    function stopMic() {
-      if (recognition && isRecording) { try { recognition.stop(); } catch (e) {} }
+    function stopMic(isManualOrComplete) {
+      if (isManualOrComplete !== false) {
+        userStoppedMic = true;
+      }
       isRecording = false;
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
       const btn = document.getElementById('btn-mic');
       if (btn) { btn.textContent = '🎤 マイクで英語を話す（1分スタート）'; btn.classList.remove('recording'); }
     }
-
     function onSpeakingInput() {
       const q = questions[currentIndex];
       const val = document.getElementById('sp-textarea').value;
