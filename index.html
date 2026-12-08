@@ -857,13 +857,15 @@
       startRecognitionSession();
     }
 
+    let networkRetryCount = 0;
+
     function startRecognitionSession() {
       if (!isRecording || userStoppedMic || spRemainingSec <= 0) return;
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const ta = document.getElementById('sp-textarea');
-      // 再開するたびに、それまで確定した文章の後ろに追記する
-      let baseText = ta.value ? ta.value.trim() + ' ' : '';
+      const committedText = ta.value ? ta.value.trim() : '';
+      let sessionFinal = '';
 
       try {
         recognition = new SpeechRecognition();
@@ -872,23 +874,40 @@
         recognition.continuous = true;
 
         recognition.onresult = (e) => {
-          let transcript = '';
-          for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
-          ta.value = (baseText + transcript).trim();
+          networkRetryCount = 0;
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const text = e.results[i][0].transcript;
+            if (e.results[i].isFinal) {
+              sessionFinal += text;
+            } else {
+              interim += text;
+            }
+          }
+          const currentPart = (sessionFinal + interim).trim();
+          ta.value = [committedText, currentPart].filter(Boolean).join(' ');
           onSpeakingInput();
         };
 
         recognition.onerror = (e) => {
-          const hasText = ta.value.trim().length > 0;
+          if (spRemainingSec <= 0 || userStoppedMic) {
+            return;
+          }
 
-          // 無音タイムアウト（no-speech）やタイマー終了時・手動停止時はエラー扱いにしない
-          if (e.error === 'no-speech' || spRemainingSec <= 0 || userStoppedMic) {
+          // 無音タイムアウトや30秒上限による内部切断(aborted)はエラーにせずonendで自動再開させる
+          if (e.error === 'no-speech' || e.error === 'aborted') {
+            return;
+          }
+
+          // 録音途中のネットワーク瞬断・サーバー上限切断は3回まで自動再接続を試みる
+          if (e.error === 'network' && ta.value.trim().length > 0 && networkRetryCount < 3) {
+            networkRetryCount++;
             return;
           }
 
           stopMic(true);
 
-          if (hasText) {
+          if (ta.value.trim().length > 0) {
             return;
           }
 
@@ -902,10 +921,10 @@
           startSpeakingTimer();
         };
 
-        // ブラウザが無音などで自動終了した場合、残り時間があれば即座に再接続する
+        // ブラウザが約30秒上限や無音でセッションを終了した場合、残り時間があれば300ms後に自動再接続する
         recognition.onend = () => {
           if (isRecording && !userStoppedMic && spRemainingSec > 0) {
-            setTimeout(() => startRecognitionSession(), 150);
+            setTimeout(() => startRecognitionSession(), 300);
           } else {
             stopMic(true);
           }
@@ -913,6 +932,11 @@
 
         recognition.start();
       } catch (err) {
+        if (isRecording && !userStoppedMic && spRemainingSec > 0 && networkRetryCount < 3) {
+          networkRetryCount++;
+          setTimeout(() => startRecognitionSession(), 400);
+          return;
+        }
         stopMic(true);
         if (ta.value.trim().length === 0) {
           switchToFallbackMode('マイクを起動できませんでした。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。');
@@ -926,6 +950,7 @@
         userStoppedMic = true;
       }
       isRecording = false;
+      networkRetryCount = 0;
       if (recognition) { try { recognition.stop(); } catch (e) {} }
       const btn = document.getElementById('btn-mic');
       if (btn) { btn.textContent = '🎤 マイクで英語を話す（1分スタート）'; btn.classList.remove('recording'); }
