@@ -861,8 +861,21 @@
           ta.value = (baseText + transcript).trim();
           onSpeakingInput();
         };
-        recognition.onerror = (e) => {
+        recognition.onerror = (e) => recognition.onerror = (e) => {
+          const wasRecording = isRecording;
+          const hasText = ta.value.trim().length > 0;
           stopMic();
+
+          // 1分タイマー終了時や手動停止時にブラウザ仕様で出る終了エラーは無視する
+          if (spRemainingSec <= 0 || !wasRecording) {
+            return;
+          }
+
+          // すでに少しでも音声入力できていた場合は、マイクボタンを消さずに停止だけ行う
+          if (hasText) {
+            return;
+          }
+
           let msg = '音声認識が利用できない環境のため、入力欄への直接入力（または端末キーボードの音声入力）に切り替えてください。';
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
             msg = 'マイクの使用が許可されていないか制限されています。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。';
