@@ -141,6 +141,10 @@
       text-align: center; background: #f8fafc; border-radius: 14px;
       padding: 20px 16px; margin-bottom: 14px; border: 1.5px solid var(--border);
     }
+    .score-card.overall {
+      border-width: 2px; border-color: #818cf8;
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
+    }
     .score-card.english { border-color: #bfdbfe; background: #f8fbff; }
     .score-card.abroad { border-color: #99f6e4; background: #f4fbfa; }
     .kicker-row {
@@ -150,6 +154,7 @@
       display: inline-block; font-size: 0.78rem; font-weight: 700;
       padding: 3px 12px; border-radius: 99px;
     }
+    .kicker-ov { background: #e0e7ff; color: #3730a3; }
     .kicker-en { background: #dbeafe; color: #1e40af; }
     .kicker-ab { background: #ccfbf1; color: #115e59; }
     .help-btn {
@@ -172,6 +177,7 @@
       display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 0.8rem;
       font-weight: 700; background: #dcfce7; color: #166534; margin-top: 6px;
     }
+    .metrics-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
     .metrics-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     @media (max-width: 480px) {
       .metrics-grid-3 { grid-template-columns: 1fr; }
@@ -266,7 +272,7 @@
     <div id="screen-start" class="hidden">
       <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
-      <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、語彙・伝達力・文法と渡航準備度を測定します。</p>
+      <p class="subtitle">渡航準備（5問）・語彙チェック・30秒AIスピーキング（3問）で、総合準備度を診断します。</p>
 
       <div id="deadline-banner" class="deadline-banner hidden"></div>
       <div class="env-notice">
@@ -329,7 +335,7 @@
         <div id="vocab-count" class="vocab-count">選択中：0語</div>
       </div>
 
-      <!-- Part 3: 1分間スピーキングエリア -->
+      <!-- Part 3: 30秒スピーキングエリア -->
       <div id="area-speaking" class="hidden">
         <div class="speaking-box">
           <div style="font-size:0.88rem; color:#334155;" id="sp-situation"></div>
@@ -352,6 +358,10 @@
 
         <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">英語で回答を入力（スマホ／PCのキーボード音声入力またはタイピングOK）</label>
         <textarea id="sp-textarea" rows="4" maxlength="1500" placeholder="30秒間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
+        <p class="voice-warning">
+          ※音声入力では句読点（ピリオドやカンマ）、固有名詞（名前や地名など）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
+        </p>
+      </div>
 
       <div class="nav-row">
         <button type="button" id="btn-prev" class="btn-secondary" onclick="prevQuestion()">戻る</button>
@@ -370,13 +380,50 @@
         </button>
       </div>
 
-      <!-- スコア1：英語の準備度 -->
+      <!-- ★ 総合準備度（ペンギンイラストはここ1か所のみ） -->
+      <div class="score-card overall">
+        <div class="kicker-row">
+          <span class="card-kicker kicker-ov" id="res-ov-kicker">★ 総合準備度（留学準備度30% ＋ 英語70%）</span>
+          <button type="button" class="help-btn" title="総合準備度の判定基準を見る" onclick="openCriteriaModal('overall')">?</button>
+        </div>
+        <img id="res-img" class="mascot-img hidden" src="" alt="総合判定イラスト" onerror="this.classList.add('hidden')">
+        <div class="score-big" style="color:#3730a3;"><span id="res-ov-total">0</span> / 100 点</div>
+        <div id="res-ov-diff" class="diff-badge hidden"></div>
+        <div id="res-ov-rank" style="font-size:1.05rem; font-weight:700; margin:8px 0;"></div>
+        <p id="res-ov-msg" style="font-size:0.85rem; color:#475569;"></p>
+
+        <div class="metrics-grid-2">
+          <div class="metric-box">
+            <div class="metric-label" id="res-ov-sub1-label">① 留学準備度（30%換算）</div>
+            <div class="metric-val"><span id="res-ov-sub1-val">0</span> / 30点</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">② 英語の準備度（70%換算）</div>
+            <div class="metric-val"><span id="res-ov-sub2-val">0</span> / 70点</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ① 留学（ワーホリ）準備度 -->
+      <div class="score-card abroad">
+        <div class="kicker-row">
+          <span class="card-kicker kicker-ab" id="res-ab-kicker">① 留学準備度（手続き・現地生活・異文化理解）</span>
+          <button type="button" class="help-btn" title="渡航準備度の判定基準を見る" onclick="openCriteriaModal('abroad')">?</button>
+        </div>
+        <div class="score-big" style="color:var(--accent);"><span id="res-ab-total">0</span> / 100 点</div>
+        <div id="res-ab-diff" class="diff-badge hidden"></div>
+        <div id="res-ab-rank" style="font-size:1rem; font-weight:700; margin-top:6px;"></div>
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:4px;">
+          準備問題5問中 <strong id="res-ab-correct">0</strong> 問正解（1問20点）
+        </p>
+      </div>
+
+      <!-- ② 英語の準備度 -->
       <div class="score-card english">
         <div class="kicker-row">
-          <span class="card-kicker kicker-en">① 英語の準備度</span>
+          <span class="card-kicker kicker-en">② 英語の準備度</span>
           <button type="button" class="help-btn" title="英語の準備度の判定基準を見る" onclick="openCriteriaModal('english')">?</button>
         </div>
-        <img id="res-img" class="mascot-img hidden" src="" alt="結果イラスト" onerror="this.classList.add('hidden')">
         <div class="score-big" style="color:var(--primary);"><span id="res-en-total">0</span> / 100 点</div>
         <div id="res-en-diff" class="diff-badge hidden"></div>
         <div id="res-en-rank" style="font-size:1.02rem; font-weight:700; margin:8px 0;"></div>
@@ -406,23 +453,9 @@
         </div>
       </div>
 
-      <!-- スコア2：渡航（留学・ワーホリ）準備度 -->
-      <div class="score-card abroad">
-        <div class="kicker-row">
-          <span class="card-kicker kicker-ab" id="res-ab-kicker">② 留学準備度（手続き・現地生活・異文化理解）</span>
-          <button type="button" class="help-btn" title="渡航準備度の判定基準を見る" onclick="openCriteriaModal('abroad')">?</button>
-        </div>
-        <div class="score-big" style="color:var(--accent);"><span id="res-ab-total">0</span> / 100 点</div>
-        <div id="res-ab-diff" class="diff-badge hidden"></div>
-        <div id="res-ab-rank" style="font-size:1rem; font-weight:700; margin-top:6px;"></div>
-        <p style="font-size:0.83rem; color:var(--muted); margin-top:4px;">
-          準備問題5問中 <strong id="res-ab-correct">0</strong> 問正解（1問20点）
-        </p>
-      </div>
-
       <!-- 成長推移グラフ -->
       <div class="chart-card">
-        <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">英語準備度・渡航準備度・語彙数の推移</h2>
+        <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">総合準備度・渡航準備度・英語準備度の推移</h2>
         <canvas id="growthChart" height="190"></canvas>
       </div>
 
@@ -468,8 +501,46 @@
         <button type="button" class="modal-close" onclick="closeCriteriaModal()">閉じる ✕</button>
       </div>
 
+      <div id="crit-sec-overall" class="crit-section">
+        <h3>★ 総合準備度（100点満点）の算出ルール</h3>
+        <table class="crit-table">
+          <thead>
+            <tr><th>構成要素</th><th>割合</th><th>計算方法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① 留学（ワーホリ）準備度</strong></td>
+              <td><strong>30%</strong></td>
+              <td>100点満点のスコア × 0.3</td>
+            </tr>
+            <tr>
+              <td><strong>② 英語の準備度</strong></td>
+              <td><strong>70%</strong></td>
+              <td>100点満点のスコア × 0.7</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="crit-note">
+          <strong>総合ランク判定：</strong>A判定（85点以上）／ B判定（70〜84点）／ C判定（50〜69点）／ D判定（49点以下）
+        </p>
+      </div>
+
+      <div id="crit-sec-abroad" class="crit-section">
+        <h3>① 留学（ワーホリ）準備度（100点満点）</h3>
+        <table class="crit-table">
+          <thead>
+            <tr><th>ランク</th><th>点数（正答数）</th><th>評価の目安</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A判定</strong></td><td>80〜100点（4〜5問正解）</td><td>渡航手続き・現地生活・異文化理解が十分に身についています。</td></tr>
+            <tr><td><strong>B判定</strong></td><td>60点（3問正解）</td><td>基本は押さえられています。間違えた項目の解説を確認しましょう。</td></tr>
+            <tr><td><strong>C判定</strong></td><td>0〜40点（0〜2問正解）</td><td>渡航前の手続きや現地マナーについて事前の復習が必要です。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div id="crit-sec-english" class="crit-section">
-        <h3>① 英語の準備度（100点満点）の内訳とA〜D判定</h3>
+        <h3>② 英語の準備度（100点満点）の内訳とA〜D判定</h3>
         <table class="crit-table">
           <thead>
             <tr><th>評価項目</th><th>配点</th><th>測定方法・採点基準</th></tr>
@@ -483,7 +554,7 @@
             <tr>
               <td><strong>スピーキング伝達力</strong></td>
               <td><strong>35点</strong></td>
-              <td>1分間スピーキング3問（各10点満点×3問を35点換算）。質問の意図に沿った具体性・表現の自然さをAIが評価します。</td>
+              <td>30秒スピーキング3問（各10点満点×3問を35点換算）。質問の意図に沿った具体性・表現の自然さをAIが評価します。</td>
             </tr>
             <tr>
               <td><strong>文法正確性</strong></td>
@@ -498,7 +569,7 @@
         </p>
       </div>
 
-      <div id="crit-sec-cefr" class="crit-section">
+      <div id="crit-sec-cefr" class="crit-section" style="margin-bottom:0;">
         <h3>現在の英語力目安（CEFR）の認定基準</h3>
         <p class="crit-note" style="margin-bottom:6px;">
           単語を知っているだけでなく<strong>「実際に話して伝える力・文法力」</strong>が伴っているかを重視し、以下の条件をすべて満たしたレベルを表示します。
@@ -513,20 +584,6 @@
             <tr><td><strong>B1相当（中級・自立）</strong></td><td>58点以上</td><td>18点以上</td><td>14点以上</td><td>2,300語以上</td></tr>
             <tr><td><strong>A2相当（初中級）</strong></td><td>38点以上</td><td>12点以上</td><td>9点以上</td><td>1,400語以上</td></tr>
             <tr><td><strong>A1相当（初級・基礎）</strong></td><td colspan="4">上記未満（まずは基礎語彙と基本文型の定着を目指します）</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div id="crit-sec-abroad" class="crit-section" style="margin-bottom:0;">
-        <h3>② 渡航（留学・ワーホリ）準備度（100点満点）</h3>
-        <table class="crit-table">
-          <thead>
-            <tr><th>ランク</th><th>点数（正答数）</th><th>評価の目安</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>A判定</strong></td><td>80〜100点（4〜5問正解）</td><td>渡航手続き・現地生活・異文化理解が十分に身についています。</td></tr>
-            <tr><td><strong>B判定</strong></td><td>60点（3問正解）</td><td>基本は押さえられています。間違えた項目の解説を確認しましょう。</td></tr>
-            <tr><td><strong>C判定</strong></td><td>0〜40点（0〜2問正解）</td><td>渡航前の手続きや現地マナーについて事前の復習が必要です。</td></tr>
           </tbody>
         </table>
       </div>
@@ -546,6 +603,7 @@
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 30;
     let micUnavailableReason = '';
+    let networkRetryCount = 0;
 
     function openCriteriaModal(focusSection) {
       const modal = document.getElementById('criteria-modal');
@@ -667,33 +725,33 @@
     }
 
     function resetSpeakingTimer() {
-    stopSpeakingTimer();
-    spRemainingSec = 30;
-    const bar = document.getElementById('sp-timer-bar');
-    const txt = document.getElementById('sp-timer-text');
-    if (bar) bar.classList.remove('urgent');
-    if (txt) txt.textContent = '残り 00:30';
-  }
+      stopSpeakingTimer();
+      spRemainingSec = 30;
+      const bar = document.getElementById('sp-timer-bar');
+      const txt = document.getElementById('sp-timer-text');
+      if (bar) bar.classList.remove('urgent');
+      if (txt) txt.textContent = '残り 00:30';
+    }
 
-  function startSpeakingTimer() {
-    if (spTimerInterval) return;
-    const bar = document.getElementById('sp-timer-bar');
-    const txt = document.getElementById('sp-timer-text');
-    spTimerInterval = setInterval(() => {
-      if (spRemainingSec > 0) {
-        spRemainingSec--;
-        const m = String(Math.floor(spRemainingSec / 60)).padStart(2, '0');
-        const s = String(spRemainingSec % 60).padStart(2, '0');
-        txt.textContent = `残り ${m}:${s}`;
-        if (spRemainingSec <= 10) bar.classList.add('urgent');
-      }
-      if (spRemainingSec <= 0) {
-        txt.textContent = '30秒終了！';
-        stopMic();
-        stopSpeakingTimer();
-      }
-    }, 1000);
-  }
+    function startSpeakingTimer() {
+      if (spTimerInterval) return;
+      const bar = document.getElementById('sp-timer-bar');
+      const txt = document.getElementById('sp-timer-text');
+      spTimerInterval = setInterval(() => {
+        if (spRemainingSec > 0) {
+          spRemainingSec--;
+          const m = String(Math.floor(spRemainingSec / 60)).padStart(2, '0');
+          const s = String(spRemainingSec % 60).padStart(2, '0');
+          txt.textContent = `残り ${m}:${s}`;
+          if (spRemainingSec <= 10) bar.classList.add('urgent');
+        }
+        if (spRemainingSec <= 0) {
+          txt.textContent = '30秒終了！';
+          stopMic(true);
+          stopSpeakingTimer();
+        }
+      }, 1000);
+    }
 
     function stopSpeakingTimer() {
       if (spTimerInterval) { clearInterval(spTimerInterval); spTimerInterval = null; }
@@ -718,6 +776,7 @@
 
       errEl.classList.add('hidden');
       document.getElementById('loading-text').textContent = '確認して問題を準備しています...';
+      document.getElementById('loading-sub').textContent = '';
       showScreen('screen-loading');
 
       try {
@@ -742,7 +801,7 @@
     }
 
     function renderQuestion() {
-      stopMic();
+      stopMic(true);
       resetSpeakingTimer();
       const q = questions[currentIndex];
       const total = questions.length;
@@ -854,8 +913,6 @@
       startRecognitionSession();
     }
 
-    let networkRetryCount = 0;
-
     function startRecognitionSession() {
       if (!isRecording || userStoppedMic || spRemainingSec <= 0) return;
 
@@ -887,26 +944,15 @@
         };
 
         recognition.onerror = (e) => {
-          if (spRemainingSec <= 0 || userStoppedMic) {
-            return;
-          }
-
-          // 無音タイムアウトや30秒上限による内部切断(aborted)はエラーにせずonendで自動再開させる
-          if (e.error === 'no-speech' || e.error === 'aborted') {
-            return;
-          }
-
-          // 録音途中のネットワーク瞬断・サーバー上限切断は3回まで自動再接続を試みる
+          if (spRemainingSec <= 0 || userStoppedMic) return;
+          if (e.error === 'no-speech' || e.error === 'aborted') return;
           if (e.error === 'network' && ta.value.trim().length > 0 && networkRetryCount < 3) {
             networkRetryCount++;
             return;
           }
 
           stopMic(true);
-
-          if (ta.value.trim().length > 0) {
-            return;
-          }
+          if (ta.value.trim().length > 0) return;
 
           let msg = '音声認識が利用できない環境のため、入力欄への直接入力（または端末キーボードの音声入力）に切り替えてください。';
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -918,7 +964,6 @@
           startSpeakingTimer();
         };
 
-        // ブラウザが約30秒上限や無音でセッションを終了した場合、残り時間があれば300ms後に自動再接続する
         recognition.onend = () => {
           if (isRecording && !userStoppedMic && spRemainingSec > 0) {
             setTimeout(() => startRecognitionSession(), 300);
@@ -950,8 +995,9 @@
       networkRetryCount = 0;
       if (recognition) { try { recognition.stop(); } catch (e) {} }
       const btn = document.getElementById('btn-mic');
-      if (btn) { btn.textContent = '🎤 マイクで英語を話す（1分スタート）'; btn.classList.remove('recording'); }
+      if (btn) { btn.textContent = '🎤 マイクで英語を話す（30秒スタート）'; btn.classList.remove('recording'); }
     }
+
     function onSpeakingInput() {
       const q = questions[currentIndex];
       const val = document.getElementById('sp-textarea').value;
@@ -966,12 +1012,12 @@
     }
 
     async function submitAll() {
-    stopMic();
-    stopSpeakingTimer();
-    stopTimer();
-    document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
-    document.getElementById('loading-sub').textContent = '※混雑時は最大1分ほどかかる場合があります。画面を閉じずにそのままお待ちください。';
-    showScreen('screen-loading');
+      stopMic(true);
+      stopSpeakingTimer();
+      stopTimer();
+      document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
+      document.getElementById('loading-sub').textContent = '※混雑時は最大1分ほどかかる場合があります。画面を閉じずにそのままお待ちください。';
+      showScreen('screen-loading');
 
       const answersArray = questions.map(q => ({
         type: q.type,
@@ -1051,10 +1097,46 @@
 
     function renderResult(res) {
       const isWh = String(res.courseType || '').includes('ワーホリ');
+      const prepShortName = isWh ? 'ワーホリ準備度' : '留学準備度';
+
       document.getElementById('res-timing').textContent = res.timing;
       document.getElementById('res-course').textContent = res.courseType;
       document.getElementById('res-student-id').textContent = res.studentId;
 
+      // ★ 総合準備度（留学準備度30% + 英語の準備度70%）
+      document.getElementById('res-ov-kicker').textContent = `★ 総合準備度（${prepShortName}30% ＋ 英語70%）`;
+      document.getElementById('res-ov-total').textContent = res.overallScore;
+      document.getElementById('res-ov-rank').textContent = res.overallRank.label;
+      document.getElementById('res-ov-msg').textContent = res.overallRank.message;
+      document.getElementById('res-ov-sub1-label').textContent = `① ${prepShortName}（30%換算）`;
+      document.getElementById('res-ov-sub1-val').textContent = Math.round(res.studyAbroadScore * 0.3 * 10) / 10;
+      document.getElementById('res-ov-sub2-val').textContent = Math.round(res.englishScore * 0.7 * 10) / 10;
+
+      // ペンギンイラストは「総合準備度」の1か所のみに表示
+      const imgEl = document.getElementById('res-img');
+      const rankImgMap = {
+        A: './03.png',
+        B: './02.png',
+        C: './06.jpg',
+        D: './04.png'
+      };
+      const ovRankLetter = (res.overallRank && res.overallRank.label) ? res.overallRank.label.charAt(0) : '';
+      if (rankImgMap[ovRankLetter]) {
+        imgEl.src = rankImgMap[ovRankLetter];
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      // ① 留学（ワーホリ）準備度
+      document.getElementById('res-ab-kicker').textContent = isWh
+        ? '① ワーホリ準備度（手続き・現地生活・異文化理解）'
+        : '① 留学準備度（手続き・現地生活・異文化理解）';
+      document.getElementById('res-ab-total').textContent = res.studyAbroadScore;
+      document.getElementById('res-ab-rank').textContent = res.studyAbroadRank.label;
+      document.getElementById('res-ab-correct').textContent = res.generalCorrect;
+
+      // ② 英語の準備度
       document.getElementById('res-en-total').textContent = res.englishScore;
       document.getElementById('res-en-rank').textContent = res.englishRank.label;
       document.getElementById('res-en-msg').textContent = res.englishRank.message;
@@ -1065,42 +1147,27 @@
       document.getElementById('res-words').textContent = res.avgWords;
       document.getElementById('res-cefr').textContent = res.cefr;
 
-      const imgEl = document.getElementById('res-img');
-      const rankImgMap = {
-        A: './03.png',
-        B: './02.png',
-        C: './06.jpg',
-        D: './04.png'
-      };
-      const rankLetter = (res.englishRank && res.englishRank.label) ? res.englishRank.label.charAt(0) : '';
-      if (rankImgMap[rankLetter]) {
-        imgEl.src = rankImgMap[rankLetter];
-        imgEl.classList.remove('hidden');
-      } else {
-        imgEl.classList.add('hidden');
-      }
-
-      document.getElementById('res-ab-kicker').textContent = isWh
-        ? '② ワーホリ準備度（手続き・現地生活・異文化理解）'
-        : '② 留学準備度（手続き・現地生活・異文化理解）';
-      document.getElementById('res-ab-total').textContent = res.studyAbroadScore;
-      document.getElementById('res-ab-rank').textContent = res.studyAbroadRank.label;
-      document.getElementById('res-ab-correct').textContent = res.generalCorrect;
-
-      const enDiffEl = document.getElementById('res-en-diff');
+      // 前回比バッジ
+      const ovDiffEl = document.getElementById('res-ov-diff');
       const abDiffEl = document.getElementById('res-ab-diff');
+      const enDiffEl = document.getElementById('res-en-diff');
       if (res.diff) {
-        const enSign = res.diff.englishDiff >= 0 ? '+' : '';
-        const vSign = res.diff.vocabDiff >= 0 ? '+' : '';
-        enDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${enSign}${res.diff.englishDiff}点 / 語彙 ${vSign}${res.diff.vocabDiff}語`;
-        enDiffEl.classList.remove('hidden');
+        const ovSign = res.diff.overallDiff >= 0 ? '+' : '';
+        ovDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${ovSign}${res.diff.overallDiff}点`;
+        ovDiffEl.classList.remove('hidden');
 
         const abSign = res.diff.studyAbroadDiff >= 0 ? '+' : '';
         abDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${abSign}${res.diff.studyAbroadDiff}点`;
         abDiffEl.classList.remove('hidden');
+
+        const enSign = res.diff.englishDiff >= 0 ? '+' : '';
+        const vSign = res.diff.vocabDiff >= 0 ? '+' : '';
+        enDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${enSign}${res.diff.englishDiff}点 / 語彙 ${vSign}${res.diff.vocabDiff}語`;
+        enDiffEl.classList.remove('hidden');
       } else {
-        enDiffEl.classList.add('hidden');
+        ovDiffEl.classList.add('hidden');
         abDiffEl.classList.add('hidden');
+        enDiffEl.classList.add('hidden');
       }
 
       renderGrowthChart(res.history);
@@ -1143,8 +1210,9 @@
         data: {
           labels: history.map(h => h.timing),
           datasets: [
-            { label: '英語の準備度(点)', data: history.map(h => h.englishScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 },
+            { label: '総合準備度(点)', data: history.map(h => h.overallScore), borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, yAxisID: 'y', tension: 0.25 },
             { label: '渡航準備度(点)', data: history.map(h => h.studyAbroadScore), borderColor: '#0d9488', backgroundColor: '#0d9488', yAxisID: 'y', tension: 0.25 },
+            { label: '英語の準備度(点)', data: history.map(h => h.englishScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 },
             { label: '推定語彙数(語)', data: history.map(h => h.estVocab), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [5, 5], yAxisID: 'y1', tension: 0.25 }
           ]
         },
