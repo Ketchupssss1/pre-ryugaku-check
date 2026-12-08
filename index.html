@@ -25,11 +25,15 @@
       padding: 28px 24px; margin-top: 12px;
     }
     h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; text-align: center; }
-    .subtitle { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
+    .subtitle { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 16px; }
     .deadline-banner {
       background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
       border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;
-      text-align: center; margin-bottom: 18px;
+      text-align: center; margin-bottom: 14px;
+    }
+    .env-notice {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.78rem; color: #475569; margin-bottom: 16px; line-height: 1.5;
     }
     .closed-box {
       text-align: center; padding: 36px 16px; background: #f8fafc;
@@ -99,9 +103,13 @@
     }
     .vocab-count { font-size: 0.82rem; color: var(--primary); font-weight: 700; text-align: right; }
     .speaking-box {
-      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px;
     }
     .prompt-en { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 10px 0; }
+    .criteria-hint {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+      padding: 8px 12px; font-size: 0.82rem; color: #92400e; margin-top: 10px; font-weight: 600;
+    }
     .sp-timer-bar {
       display: flex; justify-content: space-between; align-items: center;
       background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
@@ -119,6 +127,10 @@
       cursor: pointer; margin-bottom: 12px; transition: all 0.2s;
     }
     .mic-btn.recording { background: #fef2f2; border-color: var(--danger); color: var(--danger); }
+    .fallback-box {
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.84rem; color: #166534;
+    }
     .voice-warning {
       color: #dc2626; background: #fef2f2; border: 1.5px solid #f87171;
       border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; font-weight: 700; margin-top: 8px;
@@ -193,6 +205,11 @@
       <p class="subtitle">渡航準備（5問）・語彙チェック・1分間AIスピーキング（3問）で、英語と渡航の準備度をそれぞれ測定します。</p>
 
       <div id="deadline-banner" class="deadline-banner hidden"></div>
+      <div class="env-notice">
+        <strong>📱 推奨環境：</strong>PCは <strong>Google Chrome</strong>、スマホは <strong>Safari（iPhone）または Chrome（Android）</strong> で直接開いてください。<br>
+        ※LINE等のアプリ内ブラウザや埋め込み画面ではマイクが制限される場合があります（制限時はタイピング／端末音声入力に自動切替します）。
+      </div>
+
       <div id="start-error" class="error-msg hidden"></div>
 
       <div id="passcode-group" class="form-group hidden">
@@ -254,6 +271,7 @@
           <div style="font-size:0.88rem; color:#334155;" id="sp-situation"></div>
           <div class="prompt-en" id="sp-prompt"></div>
           <button type="button" class="audio-btn" onclick="speakPrompt()">🔊 質問を音声で聞く</button>
+          <div id="sp-criteria" class="criteria-hint"></div>
         </div>
 
         <div id="sp-timer-bar" class="sp-timer-bar">
@@ -261,8 +279,16 @@
           <span id="sp-timer-text">残り 01:00</span>
         </div>
 
+        <!-- マイク対応環境用ボタン -->
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（1分スタート）</button>
-        <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">音声が文字起こしされます（声を出せない場合は直接入力・修正OK）</label>
+
+        <!-- マイク非対応／制限環境用の自動切替ガイド -->
+        <div id="mic-fallback-box" class="fallback-box hidden">
+          <p id="mic-fallback-msg" style="font-weight:700; margin-bottom:6px;"></p>
+          <button type="button" class="audio-btn" style="border-color:#16a34a; color:#15803d;" onclick="startSpeakingTimer()">⏱ 1分タイマーをスタートする</button>
+        </div>
+
+        <label for="sp-textarea" style="font-size:0.8rem; color:var(--muted);">英語で回答を入力（スマホ／PCのキーボード音声入力またはタイピングOK）</label>
         <textarea id="sp-textarea" rows="4" maxlength="1500" placeholder="1分間でできるだけ詳しく英語で話してみましょう..." oninput="onSpeakingInput()"></textarea>
         <p class="voice-warning">
           ※音声入力では句読点（ピリオドやカンマ）、固有名詞（名前や地名など）が自動で入らないことがありますが、採点には影響しないためそのままで問題ありません。
@@ -369,6 +395,29 @@
     let recognition = null, isRecording = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 60;
+    let micUnavailableReason = '';
+
+    // 起動時にマイク利用可否（iframe埋め込み・非対応ブラウザ）を自動判定
+    function detectMicAvailability() {
+      let inIframe = false;
+      try { inIframe = (window.self !== window.top); } catch (e) { inIframe = true; }
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (inIframe) {
+        micUnavailableReason = '埋め込み画面（Notion等）で開かれているため、ブラウザ仕様によりマイクボタンが制限されています。下の入力欄をタップし、スマホ／PCのキーボード音声入力またはタイピングで回答してください。';
+      } else if (!SpeechRecognition) {
+        micUnavailableReason = 'お使いのブラウザはアプリ内音声認識に非対応です。下の入力欄をタップし、端末標準のキーボード音声入力（またはタイピング）で回答してください。';
+      }
+    }
+    detectMicAvailability();
+
+    function switchToFallbackMode(reasonText) {
+      micUnavailableReason = reasonText;
+      document.getElementById('btn-mic').classList.add('hidden');
+      const fbBox = document.getElementById('mic-fallback-box');
+      document.getElementById('mic-fallback-msg').textContent = reasonText;
+      fbBox.classList.remove('hidden');
+    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -587,6 +636,21 @@
       } else {
         document.getElementById('sp-situation').textContent = q.situation;
         document.getElementById('sp-prompt').textContent = `"${q.promptEn}"`;
+        const criteriaEl = document.getElementById('sp-criteria');
+        if (q.criteria) {
+          criteriaEl.textContent = `💡 回答のポイント：${q.criteria}`;
+          criteriaEl.classList.remove('hidden');
+        } else {
+          criteriaEl.classList.add('hidden');
+        }
+
+        if (micUnavailableReason) {
+          switchToFallbackMode(micUnavailableReason);
+        } else {
+          document.getElementById('btn-mic').classList.remove('hidden');
+          document.getElementById('mic-fallback-box').classList.add('hidden');
+        }
+
         document.getElementById('sp-textarea').value = userAnswers[q.no] || '';
         nextBtn.disabled = !(userAnswers[q.no] && String(userAnswers[q.no]).trim().length > 0);
       }
@@ -609,40 +673,51 @@
       if (isRecording) { stopMic(); stopSpeakingTimer(); return; }
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        alert('お使いのブラウザは音声認識に対応していません。ChromeまたはSafariで開くか、下の入力欄に直接入力してください。');
+        switchToFallbackMode('お使いのブラウザは音声認識に非対応のため、タイマー＋手入力（または端末音声入力）モードに切り替えました。');
         startSpeakingTimer();
         return;
       }
       if (spRemainingSec <= 0) resetSpeakingTimer();
 
-      recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
-      recognition.interimResults = true;
-      recognition.continuous = true;
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.continuous = true;
 
-      const ta = document.getElementById('sp-textarea');
-      let baseText = ta.value ? ta.value + ' ' : '';
+        const ta = document.getElementById('sp-textarea');
+        let baseText = ta.value ? ta.value + ' ' : '';
 
-      recognition.onresult = (e) => {
-        let transcript = '';
-        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
-        ta.value = (baseText + transcript).trim();
-        onSpeakingInput();
-      };
-      recognition.onerror = (e) => {
-        if (e.error === 'not-allowed') {
-          alert('マイクの使用がブロックされています。ブラウザのアドレスバー横の設定からマイクを「許可」にしてください。');
-        }
+        recognition.onresult = (e) => {
+          let transcript = '';
+          for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+          ta.value = (baseText + transcript).trim();
+          onSpeakingInput();
+        };
+        recognition.onerror = (e) => {
+          stopMic();
+          let msg = '音声認識が利用できない環境のため、入力欄への直接入力（または端末キーボードの音声入力）に切り替えてください。';
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            msg = 'マイクの使用が許可されていないか制限されています。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。';
+          } else if (e.error === 'network') {
+            msg = 'ネットワーク制限等により音声認識サーバーに接続できませんでした。下の入力欄に直接入力して進めてください。';
+          }
+          switchToFallbackMode(msg);
+          startSpeakingTimer();
+        };
+        recognition.onend = () => { stopMic(); };
+        recognition.start();
+        isRecording = true;
+        startSpeakingTimer();
+
+        const btn = document.getElementById('btn-mic');
+        btn.textContent = '⏹ 録音中...（タップして停止）';
+        btn.classList.add('recording');
+      } catch (err) {
         stopMic();
-      };
-      recognition.onend = () => { stopMic(); };
-      recognition.start();
-      isRecording = true;
-      startSpeakingTimer();
-
-      const btn = document.getElementById('btn-mic');
-      btn.textContent = '⏹ 録音中...（タップして停止）';
-      btn.classList.add('recording');
+        switchToFallbackMode('マイクを起動できませんでした。下の入力欄にタイピング（または端末キーボードの音声入力）で回答してください。');
+        startSpeakingTimer();
+      }
     }
 
     function stopMic() {
@@ -736,7 +811,6 @@
           resultData: latestResultData
         });
         mailAlreadySent = true;
-        // ブラウザメモリ上の入力値も即時クリア
         emailInput.value = '';
         emailConfirmInput.value = '';
         document.getElementById('mail-action-area').classList.add('hidden');
