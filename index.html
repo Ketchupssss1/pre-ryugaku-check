@@ -201,10 +201,6 @@
     .mail-card { background: #f8fafc; }
     .mail-title { font-size: 0.95rem; font-weight: 700; text-align: center; margin-bottom: 6px; color: var(--text); }
     .mail-desc { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 14px; }
-    .mail-success {
-      background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;
-      padding: 12px; border-radius: 10px; font-size: 0.85rem; text-align: center; font-weight: 600;
-    }
     .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-size: 0.9rem; }
     .review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; flex-wrap: wrap; }
     .ok { color: var(--success); } .ng { color: var(--danger); }
@@ -213,6 +209,16 @@
       margin-top: 8px; padding: 9px 10px; background: #eff6ff; border-left: 3px solid var(--primary);
       border-radius: 6px; font-size: 0.83rem; color: #1e3a8a;
     }
+    .correction-list {
+      list-style: none; padding: 0; margin: 6px 0 0;
+    }
+    .correction-item {
+      background: #fff; border: 1px solid #bfdbfe; border-radius: 6px;
+      padding: 6px 8px; margin-top: 5px; font-size: 0.81rem; line-height: 1.45;
+    }
+    .corr-wrong { color: var(--danger); text-decoration: line-through; }
+    .corr-correct { color: var(--success); font-weight: 700; }
+    .corr-reason { display: block; color: #475569; font-size: 0.76rem; margin-top: 2px; }
     .mascot-img { display: block; width: 120px; height: 120px; object-fit: contain; margin: 0 auto 8px; }
     .id-pill {
       display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
@@ -265,6 +271,13 @@
     .hidden { display: none; }
     .loading { text-align: center; padding: 44px 0; color: var(--muted); font-weight: 600; }
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-bottom: 10px; text-align: center; font-weight: 600; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-container { box-shadow: none; max-width: 100%; padding: 0; margin: 0; }
+      .criteria-banner-link, .help-btn, .pdf-card, .modal-backdrop { display: none !important; }
+      .score-card, .chart-card, .review-item { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -375,6 +388,9 @@
         </div>
 
         <button type="button" id="btn-mic" class="mic-btn" onclick="toggleMic()">🎤 マイクで英語を話す（30秒スタート）</button>
+        <p style="font-size:0.76rem; color:#166534; text-align:center; margin:-6px 0 10px; font-weight:600;">
+          🔒 音声データ（声）は外部へ送信・保存されません（文字起こしされた英文のみ採点に使用）
+        </p>
 
         <div id="mic-fallback-box" class="fallback-box hidden">
           <p id="mic-fallback-msg" style="font-weight:700; margin-bottom:6px;"></p>
@@ -488,33 +504,16 @@
         <canvas id="growthChart" height="190"></canvas>
       </div>
 
-      <!-- 任意1回限りメール送信 -->
-      <div class="mail-card">
-        <div id="mail-action-area">
-          <div class="mail-title">📧 診断結果をメールで受け取る（任意・1回のみ）</div>
-          <p class="mail-desc">
-            復習用に今回の結果とAIフィードバック・文法添削を1回だけメール送信できます。<br>
-            ※入力されたメールアドレスは送信後に破棄され、システムには一切保存されません。
-          </p>
-          <div id="mail-error" class="error-msg hidden"></div>
-
-          <div class="form-group">
-            <label for="result-email">送信先メールアドレス</label>
-            <input type="email" id="result-email" placeholder="example@email.com">
-          </div>
-
-          <div class="form-group">
-            <label for="result-email-confirm">送信先メールアドレス（確認用）</label>
-            <input type="email" id="result-email-confirm" placeholder="もう一度同じメールアドレスを入力">
-          </div>
-
-          <button type="button" id="btn-send-mail" class="btn-primary" style="margin-top:0;" onclick="sendEmailOptional()">
-            1回限りで結果をメール送信する
-          </button>
-        </div>
-        <div id="mail-done" class="mail-success hidden">
-          メールを送信しました！（※1回限りの送信が完了したため、入力されたメールアドレスは破棄されました。届かない場合は迷惑メールフォルダをご確認ください）
-        </div>
+      <!-- PDF保存カード -->
+      <div class="mail-card pdf-card">
+        <div class="mail-title">📄 診断結果をPDFで保存する</div>
+        <p class="mail-desc">
+          今回のスコア・成長推移グラフ・AIフィードバックをPDFとして端末に保存できます。<br>
+          ※ボタンを押したあと、印刷画面の送信先（プリンタ）で<strong>「PDFに保存」</strong>を選択してください。
+        </p>
+        <button type="button" class="btn-primary" style="margin-top:0;" onclick="downloadResultPdf()">
+          診断結果レポートをPDF保存する
+        </button>
       </div>
 
       <h2 style="font-size:1rem; margin-bottom:12px;">振り返り・AIフィードバック＆文法チェック</h2>
@@ -547,6 +546,10 @@
         <li>
           <strong>⌨ 声を出せない環境でも受験できます</strong><br>
           外出先などで声を出せない場合は、入力欄へのタイピングや端末キーボードの音声入力で回答できます。
+        </li>
+        <li style="background:#f0fdf4; border-color:#bbf7d0;">
+          <strong>🔒 音声データ・プライバシーの保護</strong><br>
+          あなたの音声データ（声そのもの）が外部へ送信・保存されることはありません。文字起こしされた英文のみが採点に利用され、AIの学習データとして使われることも一切ありません。
         </li>
       </ul>
       <button type="button" class="btn-primary" style="margin-top:0;" onclick="confirmSpeakingIntro()">
@@ -665,7 +668,6 @@
     let requirePasscode = false;
     let questions = [], currentIndex = 0, userAnswers = {};
     let latestResultData = null;
-    let mailAlreadySent = false;
     let speakingIntroShown = false;
     let recognition = null, isRecording = false, userStoppedMic = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
@@ -862,7 +864,6 @@
         });
         currentIndex = 0;
         userAnswers = {};
-        mailAlreadySent = false;
         speakingIntroShown = false;
         startTimer();
         renderQuestion();
@@ -931,7 +932,6 @@
         document.getElementById('vocab-count').textContent = `選択中：${selectedArr.length} / ${q.words.length}語`;
         nextBtn.disabled = false;
       } else {
-        // 最初のスピーキング問題に到達したとき1回だけ事前案内ポップアップを表示
         if (!speakingIntroShown) {
           document.getElementById('speaking-intro-modal').classList.remove('hidden');
         }
@@ -1127,51 +1127,13 @@
       }
     }
 
-    async function sendEmailOptional() {
-      if (mailAlreadySent) return;
-
-      const emailInput = document.getElementById('result-email');
-      const emailConfirmInput = document.getElementById('result-email-confirm');
-      const errEl = document.getElementById('mail-error');
-      const btn = document.getElementById('btn-send-mail');
-
-      const email = emailInput.value.trim();
-      const emailConfirm = emailConfirmInput.value.trim();
-
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errEl.textContent = '正しいメールアドレスを入力してください。';
-        errEl.classList.remove('hidden');
-        return;
+    function downloadResultPdf() {
+      const origTitle = document.title;
+      if (latestResultData) {
+        document.title = `渡航前準備度チェック_${latestResultData.studentId}_${latestResultData.timing}`;
       }
-      if (email !== emailConfirm) {
-        errEl.textContent = '確認用メールアドレスが一致しません。';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = '送信中...';
-
-      try {
-        await callGasApi({
-          action: 'sendEmail',
-          passcode: userPasscode,
-          email: email,
-          mailToken: latestResultData.mailToken,
-          resultData: latestResultData
-        });
-        mailAlreadySent = true;
-        emailInput.value = '';
-        emailConfirmInput.value = '';
-        document.getElementById('mail-action-area').classList.add('hidden');
-        document.getElementById('mail-done').classList.remove('hidden');
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = '1回限りで結果をメール送信する';
-      }
+      window.print();
+      document.title = origTitle;
     }
 
     function renderResult(res) {
@@ -1273,6 +1235,14 @@
               <div class="explanation"><strong>解説：</strong>${escapeHtml(r.explanation)}</div>
             </div>`;
         } else {
+          const corrHtml = (Array.isArray(r.grammarCorrections) && r.grammarCorrections.length > 0)
+            ? `<ul class="correction-list">${r.grammarCorrections.map(c => `
+                <li class="correction-item">
+                  <span class="corr-wrong">× ${escapeHtml(c.wrong)}</span> → <span class="corr-correct">○ ${escapeHtml(c.correct)}</span>
+                  <span class="corr-reason">💡 ${escapeHtml(c.reason)}</span>
+                </li>`).join('')}</ul>`
+            : '';
+
           return `
             <div class="review-item">
               <div class="review-head">
@@ -1284,7 +1254,7 @@
               <p>あなたの回答：${escapeHtml(r.userText)}</p>
               <div class="explanation">
                 <strong>AIフィードバック：</strong>${escapeHtml(r.feedback)}
-                ${r.grammarFeedback ? `<div class="grammar-box"><strong>📝 文法チェック：</strong>${escapeHtml(r.grammarFeedback)}</div>` : ''}
+                ${(r.grammarFeedback || corrHtml) ? `<div class="grammar-box"><strong>📝 文法チェック・添削：</strong>${escapeHtml(r.grammarFeedback || '')}${corrHtml}</div>` : ''}
                 <div style="margin-top:8px;"><strong>模範解答例：</strong>${escapeHtml(r.modelAnswer)}</div>
               </div>
             </div>`;
