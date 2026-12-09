@@ -29,16 +29,16 @@
     .purpose-banner {
       background: #fefce8; color: #854d0e; border: 1px solid #fde047;
       border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.5;
-      margin-bottom: 14px; text-align: left;
+      margin-bottom: 12px; text-align: left;
     }
     .deadline-banner {
       background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
       border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700;
-      text-align: center; margin-bottom: 14px;
+      text-align: center; margin-bottom: 12px;
     }
     .env-notice {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; font-size: 0.78rem; color: #475569; margin-bottom: 16px; line-height: 1.5;
+      padding: 10px 12px; font-size: 0.78rem; color: #475569; margin-bottom: 14px; line-height: 1.5;
     }
     .closed-box {
       text-align: center; padding: 36px 16px; background: #f8fafc;
@@ -49,7 +49,7 @@
     .privacy-note { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
     input[type="text"], input[type="email"], input[type="password"], select, textarea {
       width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 0.98rem; font-family: inherit; background: #fff;
+      border-radius: 10px; font-size: 0.96rem; font-family: inherit; background: #fff;
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
     .id-input {
@@ -62,6 +62,30 @@
       background: #fff; font-size: 0.92rem; font-weight: 600; cursor: pointer; color: var(--text);
     }
     .select-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+
+    /* 目標設定セクション */
+    .goal-setup-box {
+      background: #f8fbff; border: 1.5px solid #bfdbfe; border-radius: 12px;
+      padding: 14px 14px 4px; margin-bottom: 16px;
+    }
+    .goal-setup-title {
+      font-size: 0.9rem; font-weight: 700; color: #1e40af; margin-bottom: 4px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .saved-badge {
+      font-size: 0.72rem; background: #dcfce7; color: #166534;
+      padding: 2px 8px; border-radius: 99px; font-weight: 700;
+    }
+    .scene-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .scene-chip {
+      padding: 7px 12px; border: 1.5px solid var(--border); border-radius: 99px;
+      background: #fff; font-size: 0.82rem; font-weight: 600; color: #334155;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .scene-chip.active {
+      border-color: var(--primary); background: var(--primary); color: #fff;
+    }
+
     .btn-primary {
       width: 100%; padding: 14px; background: var(--primary); color: #fff;
       border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
@@ -107,6 +131,8 @@
       box-shadow: 0 2px 8px rgba(37,99,235,0.25);
     }
     .vocab-count { font-size: 0.82rem; color: var(--primary); font-weight: 700; text-align: right; }
+
+    /* スピーキングエリア */
     .speaking-box {
       background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px;
     }
@@ -140,6 +166,41 @@
       color: #dc2626; background: #fef2f2; border: 1.5px solid #f87171;
       border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; font-weight: 700; margin-top: 8px;
     }
+
+    /* 横一列5段階スライダー風ラジオUI（自走力SDL） */
+    .sdl-scale-wrap {
+      margin: 24px 0 18px; padding: 16px 10px;
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 14px;
+    }
+    .sdl-track {
+      position: relative; display: flex; justify-content: space-between; align-items: center;
+      padding: 0 12px; margin-bottom: 10px;
+    }
+    .sdl-track::before {
+      content: ""; position: absolute; left: 28px; right: 28px; top: 50%;
+      height: 4px; background: #cbd5e1; transform: translateY(-50%); z-index: 1; border-radius: 99px;
+    }
+    .sdl-point {
+      position: relative; z-index: 2;
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2.5px solid #94a3b8; background: #fff;
+      font-size: 1rem; font-weight: 800; color: #475569;
+      cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sdl-point:hover { border-color: var(--primary); transform: scale(1.06); }
+    .sdl-point[aria-checked="true"] {
+      border-color: var(--primary); background: var(--primary); color: #fff;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.35); transform: scale(1.1);
+    }
+    .sdl-labels {
+      display: flex; justify-content: space-between; font-size: 0.76rem;
+      color: var(--muted); font-weight: 700; padding: 0 4px;
+    }
+    .sdl-hint {
+      text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 10px;
+    }
+
     .nav-row { display: flex; gap: 10px; margin-top: 16px; }
     .score-card {
       position: relative;
@@ -150,8 +211,13 @@
       border-width: 2px; border-color: #818cf8;
       background: linear-gradient(180deg, #eef2ff 0%, #ffffff 100%);
     }
+    .score-card.goal-card {
+      border-color: #fcd34d;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    }
     .score-card.english { border-color: #bfdbfe; background: #f8fbff; }
     .score-card.abroad { border-color: #99f6e4; background: #f4fbfa; }
+    .score-card.sdl-card { border-color: #ddd6fe; background: #faf5ff; }
     .kicker-row {
       display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px;
     }
@@ -160,8 +226,47 @@
       padding: 3px 12px; border-radius: 99px;
     }
     .kicker-ov { background: #e0e7ff; color: #3730a3; }
+    .kicker-goal { background: #fef3c7; color: #92400e; }
     .kicker-en { background: #dbeafe; color: #1e40af; }
     .kicker-ab { background: #ccfbf1; color: #115e59; }
+    .kicker-sdl { background: #ede9fe; color: #5b21b6; }
+
+    /* ゴール到達度プログレスバー */
+    .goal-quote {
+      background: #fff; border: 1px solid #fde68a; border-radius: 10px;
+      padding: 9px 12px; font-size: 0.86rem; font-weight: 700; color: #78350f;
+      margin: 8px 0 12px; text-align: left;
+    }
+    .goal-meter-wrap {
+      background: #fef3c7; border-radius: 99px; height: 14px; overflow: hidden;
+      margin: 8px 0 6px; border: 1px solid #fde68a;
+    }
+    .goal-meter-fill {
+      height: 100%; background: linear-gradient(90deg, #f59e0b, #16a34a);
+      transition: width 0.5s ease; border-radius: 99px;
+    }
+
+    /* おすすめ学習ポイントカード */
+    .rec-card {
+      border: 1.5px solid #93c5fd; border-radius: 14px; padding: 18px 16px;
+      margin-bottom: 16px; background: #f8fbff; text-align: left;
+    }
+    .rec-title-main {
+      font-size: 0.98rem; font-weight: 800; color: #1e3a8a;
+      margin-bottom: 10px; text-align: center;
+    }
+    .rec-item {
+      background: #fff; border: 1px solid #dbeafe; border-radius: 10px;
+      padding: 11px 12px; margin-bottom: 8px;
+    }
+    .rec-item:last-child { margin-bottom: 0; }
+    .rec-item-head {
+      font-size: 0.88rem; font-weight: 800; color: var(--primary); margin-bottom: 3px;
+    }
+    .rec-item-body {
+      font-size: 0.82rem; color: #334155; line-height: 1.5;
+    }
+
     .help-btn {
       display: inline-flex; align-items: center; justify-content: center;
       width: 22px; height: 22px; border-radius: 50%;
@@ -276,7 +381,7 @@
       body { background: #fff; padding: 0; }
       .app-container { box-shadow: none; max-width: 100%; padding: 0; margin: 0; }
       .criteria-banner-link, .help-btn, .pdf-card, .modal-backdrop { display: none !important; }
-      .score-card, .chart-card, .review-item { break-inside: avoid; }
+      .score-card, .rec-card, .chart-card, .review-item { break-inside: avoid; }
     }
   </style>
 </head>
@@ -297,11 +402,11 @@
       </div>
     </div>
 
-    <!-- スタート画面（生徒IDのみ入力・個人情報非取得） -->
+    <!-- スタート画面 -->
     <div id="screen-start" class="hidden">
       <img id="start-img" src="./01.png" alt="マスコット" class="mascot-img" style="width:100px; height:100px;" onerror="this.classList.add('hidden')">
       <h1>プレ留学 渡航準備＆英語力診断</h1>
-      <p class="subtitle">渡航準備（5問）・語彙チェック・30秒AIスピーキング（3問）で、総合準備度を診断します。</p>
+      <p class="subtitle">渡航準備・語彙・30秒AIスピーキング・学習習慣から、目標までの現在地を診断します。</p>
 
       <div class="purpose-banner">
         <strong>📌 本診断の目的と判定：</strong><br>
@@ -327,7 +432,7 @@
 
       <div class="form-group">
         <label for="input-student-id">生徒ID</label>
-        <input type="text" id="input-student-id" class="id-input" maxlength="40" placeholder="例：XXXX1234XXXX">
+        <input type="text" id="input-student-id" class="id-input" maxlength="40" placeholder="例：XXXX1234XXXX" onblur="fetchSavedGoalOnIdBlur()" oninput="onStudentIdInput()">
         <p class="privacy-note">※ご案内メールに記載された「あなたのID」を半角英数字で入力してください。</p>
       </div>
 
@@ -341,7 +446,45 @@
 
       <div class="form-group">
         <label for="select-timing">受験タイミング</label>
-        <select id="select-timing"></select>
+        <select id="select-timing" onchange="onTimingChange()"></select>
+      </div>
+
+      <!-- スタート地点＆渡航までの目標設定エリア -->
+      <div class="goal-setup-box">
+        <div class="goal-setup-title">
+          <span>🎯 あなたの現在地と渡航までの目標</span>
+          <span id="goal-saved-badge" class="saved-badge hidden">登録済みの目標を読込済</span>
+        </div>
+        <p style="font-size:0.76rem; color:#475569; margin-bottom:10px;">
+          設定した目標に向かってどれだけ準備が進んでいるかを結果画面で可視化します（2回目以降は前回の目標が自動表示されます）。
+        </p>
+
+        <div class="form-group">
+          <label for="select-current-level">現在の英語力（スタート地点）</label>
+          <select id="select-current-level">
+            <option value="挨拶・単語レベルの基礎からスタート">挨拶・単語レベルの基礎からスタート</option>
+            <option value="中学英語の文法・基本フレーズを復習中">中学英語の文法・基本フレーズを復習中</option>
+            <option value="短い文なら日常会話のやり取りができる">短い文なら日常会話のやり取りができる</option>
+            <option value="自分の意見や理由を英語で伝えられる">自分の意見や理由を英語で伝えられる</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>英語力を発揮したい場面（最大3つまで選択）</label>
+          <div id="scene-grid" class="scene-grid">
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">語学学校の授業・クラスメイトとの会話</button>
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">現地での友達作り・交流</button>
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">カフェ・買い物・移動などの日常生活</button>
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">アルバイト・仕事（ワーホリ）</button>
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">ホームステイ・シェアハウスでの生活</button>
+            <button type="button" class="scene-chip" onclick="toggleSceneChip(this)">空港・トラブル対応などの手続き</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-study-goal">渡航までに達成していたい目標（手入力）</label>
+          <textarea id="input-study-goal" rows="2" maxlength="200" placeholder="例：現地で自分から話しかけて友達を作りたい／カフェで働ける会話力をつけたい"></textarea>
+        </div>
       </div>
 
       <button type="button" class="btn-primary" onclick="startQuiz()">診断をスタートする</button>
@@ -351,7 +494,7 @@
     <div id="screen-quiz" class="hidden">
       <div class="progress-wrap">
         <div class="progress-info">
-          <span id="q-counter">Step 1 / 11</span>
+          <span id="q-counter">Step 1 / 17</span>
           <span id="q-timer" class="timer-pill">目安 15:00</span>
         </div>
         <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
@@ -404,6 +547,39 @@
         </p>
       </div>
 
+      <!-- Part 4: 学習の妨げ要因エリア -->
+      <div id="area-obstacle" class="hidden">
+        <div id="obs-question" class="question-text"></div>
+        <div id="obs-options"></div>
+        <div class="form-group" style="margin-top:12px;">
+          <label for="obs-other" style="font-size:0.84rem;">その他（任意）</label>
+          <p style="font-size:0.76rem; color:var(--muted); margin-bottom:6px;">
+            上記以外に、英語を学んだり実際に使ったりするうえで、妨げとなっていることがあれば入力してください。
+          </p>
+          <textarea id="obs-other" rows="2" maxlength="200" placeholder="例：発音、文法、語彙、表現の幅、学習環境など" oninput="onObstacleOtherInput()"></textarea>
+        </div>
+      </div>
+
+      <!-- Part 5: 自走力5段階スライダー風エリア（自動遷移） -->
+      <div id="area-sdl" class="hidden">
+        <div id="sdl-question" class="question-text"></div>
+        <div class="sdl-scale-wrap">
+          <div class="sdl-track" role="radiogroup" aria-label="5段階評価">
+            <button type="button" class="sdl-point" role="radio" aria-checked="false" data-val="1" onclick="selectSdlPoint(1)" onkeydown="handleSdlKeydown(event, 1)">1</button>
+            <button type="button" class="sdl-point" role="radio" aria-checked="false" data-val="2" onclick="selectSdlPoint(2)" onkeydown="handleSdlKeydown(event, 2)">2</button>
+            <button type="button" class="sdl-point" role="radio" aria-checked="false" data-val="3" onclick="selectSdlPoint(3)" onkeydown="handleSdlKeydown(event, 3)">3</button>
+            <button type="button" class="sdl-point" role="radio" aria-checked="false" data-val="4" onclick="selectSdlPoint(4)" onkeydown="handleSdlKeydown(event, 4)">4</button>
+            <button type="button" class="sdl-point" role="radio" aria-checked="false" data-val="5" onclick="selectSdlPoint(5)" onkeydown="handleSdlKeydown(event, 5)">5</button>
+          </div>
+          <div class="sdl-labels">
+            <span>1：まったくできていない</span>
+            <span>3：どちらともいえない</span>
+            <span>5：とてもできている</span>
+          </div>
+          <p class="sdl-hint">※当てはまる数字をタップすると自動で次の質問へ進みます</p>
+        </div>
+      </div>
+
       <div class="nav-row">
         <button type="button" id="btn-prev" class="btn-secondary" onclick="prevQuestion()">戻る</button>
         <button type="button" id="btn-next" class="btn-primary" style="margin-top:0;" onclick="nextQuestion()" disabled>次へ</button>
@@ -443,6 +619,20 @@
             <div class="metric-val"><span id="res-ov-sub2-val">0</span> / 70点</div>
           </div>
         </div>
+      </div>
+
+      <!-- 🎯 目標達成までの現在地（ゴール到達度） -->
+      <div class="score-card goal-card">
+        <div class="kicker-row">
+          <span class="card-kicker kicker-goal">🎯 目標達成までの現在地（ゴール到達度）</span>
+        </div>
+        <div class="score-big" style="color:#b45309;"><span id="res-goal-pct">0</span> %</div>
+        <div id="res-goal-diff" class="diff-badge hidden"></div>
+        <div class="goal-meter-wrap">
+          <div id="res-goal-bar" class="goal-meter-fill" style="width:0%;"></div>
+        </div>
+        <div id="res-goal-box" class="goal-quote"></div>
+        <p id="res-goal-scenes" style="font-size:0.78rem; color:#78350f; text-align:left;"></p>
       </div>
 
       <!-- ① 留学（ワーホリ）準備度 -->
@@ -498,6 +688,24 @@
         </div>
       </div>
 
+      <!-- 📚 おすすめ学習ポイント（AIパーソナライズ提案） -->
+      <div class="rec-card">
+        <div class="rec-title-main">📚 あなた専用・渡航までのおすすめ学習ポイント</div>
+        <div id="res-rec-list"></div>
+      </div>
+
+      <!-- 🧭 学習スタイル（自走力）バランス -->
+      <div class="score-card sdl-card">
+        <div class="kicker-row">
+          <span class="card-kicker kicker-sdl">🧭 学習スタイル（自走力バランス）</span>
+        </div>
+        <div style="font-size:1.35rem; font-weight:800; color:#5b21b6; margin:4px 0;">
+          自走力 LEVEL <span id="res-sdl-level">1</span> / 10
+        </div>
+        <p id="res-sdl-comment" style="font-size:0.84rem; color:#475569; margin-bottom:10px;"></p>
+        <div id="res-sdl-tags" class="metrics-grid-2"></div>
+      </div>
+
       <!-- 成長推移グラフ -->
       <div class="chart-card">
         <h2 style="font-size:0.95rem; margin-bottom:10px; text-align:center;">総合準備度・渡航準備度・英語準備度の推移</h2>
@@ -508,7 +716,7 @@
       <div class="mail-card pdf-card">
         <div class="mail-title">📄 診断結果をPDFで保存する</div>
         <p class="mail-desc">
-          今回のスコア・成長推移グラフ・AIフィードバックをPDFとして端末に保存できます。<br>
+          今回のスコア・ゴール到達度・おすすめ学習ポイントをPDFとして端末に保存できます。<br>
           ※ボタンを押したあと、印刷画面の送信先（プリンタ）で<strong>「PDFに保存」</strong>を選択してください。
         </p>
         <button type="button" class="btn-primary" style="margin-top:0;" onclick="downloadResultPdf()">
@@ -669,6 +877,8 @@
     let questions = [], currentIndex = 0, userAnswers = {};
     let latestResultData = null;
     let speakingIntroShown = false;
+    let sdlAutoAdvanceTimer = null;
+    let lastFetchedProfileId = '';
     let recognition = null, isRecording = false, userStoppedMic = false, chartInstance = null;
     let timerInterval = null, remainingSec = 15 * 60;
     let spTimerInterval = null, spRemainingSec = 30;
@@ -693,6 +903,56 @@
     function confirmSpeakingIntro() {
       speakingIntroShown = true;
       document.getElementById('speaking-intro-modal').classList.add('hidden');
+    }
+
+    function toggleSceneChip(btn) {
+      const activeChips = document.querySelectorAll('#scene-grid .scene-chip.active');
+      if (!btn.classList.contains('active') && activeChips.length >= 3) {
+        alert('英語力を発揮したい場面は最大3つまで選択できます。');
+        return;
+      }
+      btn.classList.toggle('active');
+    }
+
+    function getSelectedScenes() {
+      return Array.from(document.querySelectorAll('#scene-grid .scene-chip.active')).map(b => b.textContent.trim());
+    }
+
+    function onStudentIdInput() {
+      const raw = document.getElementById('input-student-id').value.trim().toUpperCase();
+      if (raw !== lastFetchedProfileId) {
+        document.getElementById('goal-saved-badge').classList.add('hidden');
+      }
+    }
+
+    async function fetchSavedGoalOnIdBlur() {
+      const rawId = document.getElementById('input-student-id').value.trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{4,40}$/.test(rawId) || rawId === lastFetchedProfileId) return;
+      lastFetchedProfileId = rawId;
+      try {
+        const profile = await callGasApi({ action: 'getStudentProfile', studentId: rawId });
+        if (profile) {
+          if (profile.currentLevel) {
+            const sel = document.getElementById('select-current-level');
+            if (Array.from(sel.options).some(o => o.value === profile.currentLevel)) {
+              sel.value = profile.currentLevel;
+            }
+          }
+          if (Array.isArray(profile.targetScenes)) {
+            document.querySelectorAll('#scene-grid .scene-chip').forEach(chip => {
+              chip.classList.toggle('active', profile.targetScenes.includes(chip.textContent.trim()));
+            });
+          }
+          if (profile.studyGoal) {
+            document.getElementById('input-study-goal').value = profile.studyGoal;
+          }
+          document.getElementById('goal-saved-badge').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function onTimingChange() {
+      fetchSavedGoalOnIdBlur();
     }
 
     function detectMicAvailability() {
@@ -875,7 +1135,15 @@
       }
     }
 
+    function cancelSdlTimer() {
+      if (sdlAutoAdvanceTimer) {
+        clearTimeout(sdlAutoAdvanceTimer);
+        sdlAutoAdvanceTimer = null;
+      }
+    }
+
     function renderQuestion() {
+      cancelSdlTimer();
       stopMic(true);
       resetSpeakingTimer();
       const q = questions[currentIndex];
@@ -889,8 +1157,11 @@
       document.getElementById('area-mcq').classList.toggle('hidden', q.type !== 'mcq');
       document.getElementById('area-vocab').classList.toggle('hidden', q.type !== 'vocab_grid');
       document.getElementById('area-speaking').classList.toggle('hidden', q.type !== 'speaking');
+      document.getElementById('area-obstacle').classList.toggle('hidden', q.type !== 'obstacle');
+      document.getElementById('area-sdl').classList.toggle('hidden', q.type !== 'sdl');
 
       const nextBtn = document.getElementById('btn-next');
+      nextBtn.classList.toggle('hidden', q.type === 'sdl');
 
       if (q.type === 'mcq') {
         document.getElementById('q-text').textContent = q.question;
@@ -931,7 +1202,7 @@
         });
         document.getElementById('vocab-count').textContent = `選択中：${selectedArr.length} / ${q.words.length}語`;
         nextBtn.disabled = false;
-      } else {
+      } else if (q.type === 'speaking') {
         if (!speakingIntroShown) {
           document.getElementById('speaking-intro-modal').classList.remove('hidden');
         }
@@ -955,10 +1226,95 @@
 
         document.getElementById('sp-textarea').value = userAnswers[q.no] || '';
         nextBtn.disabled = !(userAnswers[q.no] && String(userAnswers[q.no]).trim().length > 0);
+      } else if (q.type === 'obstacle') {
+        if (!userAnswers[q.no]) userAnswers[q.no] = { selectedList: [], factorOther: '' };
+        const ansObj = userAnswers[q.no];
+        document.getElementById('obs-question').textContent = q.question;
+        const obsDiv = document.getElementById('obs-options');
+        obsDiv.innerHTML = '';
+        q.options.forEach(opt => {
+          const isSelected = ansObj.selectedList.includes(opt);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (isSelected ? ' selected' : '');
+          const keySpan = document.createElement('span');
+          keySpan.className = 'option-key';
+          keySpan.textContent = isSelected ? '✓' : '';
+          const textSpan = document.createElement('span');
+          textSpan.textContent = opt;
+          btn.appendChild(keySpan);
+          btn.appendChild(textSpan);
+          btn.onclick = () => {
+            if (opt === '特にない') {
+              ansObj.selectedList = isSelected ? [] : ['特にない'];
+              if (!isSelected) {
+                ansObj.factorOther = '';
+                document.getElementById('obs-other').value = '';
+              }
+            } else {
+              ansObj.selectedList = ansObj.selectedList.filter(x => x !== '特にない');
+              const idx = ansObj.selectedList.indexOf(opt);
+              if (idx >= 0) ansObj.selectedList.splice(idx, 1);
+              else ansObj.selectedList.push(opt);
+            }
+            renderQuestion();
+          };
+          obsDiv.appendChild(btn);
+        });
+        document.getElementById('obs-other').value = ansObj.factorOther || '';
+        nextBtn.disabled = (ansObj.selectedList.length === 0 && !(ansObj.factorOther || '').trim());
+      } else if (q.type === 'sdl') {
+        document.getElementById('sdl-question').textContent = q.question;
+        const currentVal = userAnswers[q.no] || 0;
+        document.querySelectorAll('.sdl-point').forEach(btn => {
+          const val = Number(btn.dataset.val);
+          btn.setAttribute('aria-checked', val === currentVal ? 'true' : 'false');
+        });
       }
 
       document.getElementById('btn-prev').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
       nextBtn.textContent = currentIndex === total - 1 ? 'AI採点して結果を見る' : '次へ';
+    }
+
+    function onObstacleOtherInput() {
+      const q = questions[currentIndex];
+      if (!userAnswers[q.no]) userAnswers[q.no] = { selectedList: [], factorOther: '' };
+      const val = document.getElementById('obs-other').value;
+      userAnswers[q.no].factorOther = val;
+      if (val.trim().length > 0 && userAnswers[q.no].selectedList.includes('特にない')) {
+        userAnswers[q.no].selectedList = [];
+        renderQuestion();
+        document.getElementById('obs-other').focus();
+        return;
+      }
+      document.getElementById('btn-next').disabled = (userAnswers[q.no].selectedList.length === 0 && !val.trim());
+    }
+
+    function selectSdlPoint(val) {
+      cancelSdlTimer();
+      const q = questions[currentIndex];
+      userAnswers[q.no] = val;
+      document.querySelectorAll('.sdl-point').forEach(btn => {
+        btn.setAttribute('aria-checked', Number(btn.dataset.val) === val ? 'true' : 'false');
+      });
+      sdlAutoAdvanceTimer = setTimeout(() => {
+        sdlAutoAdvanceTimer = null;
+        nextQuestion();
+      }, 250);
+    }
+
+    function handleSdlKeydown(e, currentVal) {
+      let nextVal = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextVal = Math.min(5, currentVal + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextVal = Math.max(1, currentVal - 1);
+      else if (e.key === 'Home') nextVal = 1;
+      else if (e.key === 'End') nextVal = 5;
+      if (nextVal !== null) {
+        e.preventDefault();
+        const targetBtn = document.querySelector(`.sdl-point[data-val="${nextVal}"]`);
+        if (targetBtn) targetBtn.focus();
+        selectSdlPoint(nextVal);
+      }
     }
 
     function speakPrompt() {
@@ -1091,20 +1447,25 @@
     }
 
     async function submitAll() {
+      cancelSdlTimer();
       stopMic(true);
       stopSpeakingTimer();
       stopTimer();
-      document.getElementById('loading-text').textContent = 'AIがスピーキングと文法を採点し、レポートを作成しています...';
+      document.getElementById('loading-text').textContent = 'AIがスピーキング・文法・学習プランを分析しています...';
       document.getElementById('loading-sub').textContent = '※混雑時は最大1分ほどかかる場合があります。画面を閉じずにそのままお待ちください。';
       showScreen('screen-loading');
 
-      const answersArray = questions.map(q => ({
-        type: q.type,
-        no: q.no,
-        selected: q.type === 'mcq' ? userAnswers[q.no] : '',
-        words: q.type === 'vocab_grid' ? (userAnswers[q.no] || []) : [],
-        text: q.type === 'speaking' ? userAnswers[q.no] : ''
-      }));
+      const answersArray = questions.map(q => {
+        if (q.type === 'mcq') return { type: 'mcq', no: q.no, selected: userAnswers[q.no] };
+        if (q.type === 'vocab_grid') return { type: 'vocab_grid', no: q.no, words: userAnswers[q.no] || [] };
+        if (q.type === 'speaking') return { type: 'speaking', no: q.no, text: userAnswers[q.no] || '' };
+        if (q.type === 'obstacle') {
+          const obj = userAnswers[q.no] || { selectedList: [], factorOther: '' };
+          return { type: 'obstacle', no: q.no, selectedList: obj.selectedList, factorOther: obj.factorOther };
+        }
+        if (q.type === 'sdl') return { type: 'sdl', no: q.no, score: userAnswers[q.no] || 3 };
+        return null;
+      }).filter(Boolean);
 
       try {
         const res = await callGasApi({
@@ -1115,6 +1476,9 @@
             duration: '-',
             timing: selectedTiming,
             courseType: selectedCourseType,
+            currentLevel: document.getElementById('select-current-level').value,
+            targetScenes: getSelectedScenes(),
+            studyGoal: document.getElementById('input-study-goal').value.trim(),
             answers: answersArray
           }
         });
@@ -1180,6 +1544,22 @@
         imgEl.classList.add('hidden');
       }
 
+      // 🎯 目標達成までの現在地（ゴール到達度）
+      const goalPct = Number(res.goalProgress) || res.overallScore;
+      document.getElementById('res-goal-pct').textContent = goalPct;
+      document.getElementById('res-goal-bar').style.width = `${goalPct}%`;
+      const goalBoxEl = document.getElementById('res-goal-box');
+      if (res.studyGoal) {
+        goalBoxEl.textContent = `あなたの目標：「${res.studyGoal}」`;
+        goalBoxEl.classList.remove('hidden');
+      } else {
+        goalBoxEl.textContent = 'あなたの目標：渡航までに現地生活と英語コミュニケーションの準備を万全にする';
+      }
+      const scenesText = (Array.isArray(res.targetScenes) && res.targetScenes.length > 0)
+        ? `発揮したい場面：${res.targetScenes.join(' ／ ')}`
+        : '';
+      document.getElementById('res-goal-scenes').textContent = scenesText;
+
       // ① 留学（ワーホリ）準備度
       document.getElementById('res-ab-kicker').textContent = isWh
         ? '① ワーホリ準備度（手続き・現地生活・異文化理解）'
@@ -1199,14 +1579,56 @@
       document.getElementById('res-words').textContent = res.avgWords;
       document.getElementById('res-cefr').textContent = res.cefr;
 
+      // 📚 おすすめ学習ポイント3選
+      const recListEl = document.getElementById('res-rec-list');
+      const recs = Array.isArray(res.studyRecommendations) ? res.studyRecommendations : [];
+      recListEl.innerHTML = recs.map((r, i) => `
+        <div class="rec-item">
+          <div class="rec-item-head">Point ${i + 1}：${escapeHtml(r.title)}</div>
+          <div class="rec-item-body">${escapeHtml(r.action)}</div>
+        </div>
+      `).join('');
+
+      // 🧭 学習スタイル（自走力）バランス
+      if (res.sdlMetrics) {
+        document.getElementById('res-sdl-level').textContent = res.sdlMetrics.sdlLevel || 1;
+        document.getElementById('res-sdl-comment').textContent = res.sdlMetrics.bandComment || '';
+        const tagsEl = document.getElementById('res-sdl-tags');
+        const boxes = [];
+        if (res.sdlMetrics.strength) {
+          boxes.push(`
+            <div class="metric-box" style="border-color:#86efac; background:#f0fdf4;">
+              <div class="metric-label" style="color:#166534;">✨ 強み（よくできている習慣）</div>
+              <div class="metric-val" style="color:#15803d;">${escapeHtml(res.sdlMetrics.strength.label)}</div>
+            </div>
+          `);
+        }
+        if (res.sdlMetrics.growth) {
+          boxes.push(`
+            <div class="metric-box" style="border-color:#fde68a; background:#fffbeb;">
+              <div class="metric-label" style="color:#92400e;">🌱 伸びしろ（意識するとさらにUP）</div>
+              <div class="metric-val" style="color:#b45309;">${escapeHtml(res.sdlMetrics.growth.label)}</div>
+            </div>
+          `);
+        }
+        tagsEl.innerHTML = boxes.join('');
+        tagsEl.classList.toggle('hidden', boxes.length === 0);
+      }
+
       // 前回比バッジ
       const ovDiffEl = document.getElementById('res-ov-diff');
+      const goalDiffEl = document.getElementById('res-goal-diff');
       const abDiffEl = document.getElementById('res-ab-diff');
       const enDiffEl = document.getElementById('res-en-diff');
       if (res.diff) {
         const ovSign = res.diff.overallDiff >= 0 ? '+' : '';
         ovDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${ovSign}${res.diff.overallDiff}点`;
         ovDiffEl.classList.remove('hidden');
+
+        const gpDiff = res.diff.goalProgressDiff !== undefined ? res.diff.goalProgressDiff : res.diff.overallDiff;
+        const gpSign = gpDiff >= 0 ? '+' : '';
+        goalDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${gpSign}${gpDiff}% ステップアップ！`;
+        goalDiffEl.classList.remove('hidden');
 
         const abSign = res.diff.studyAbroadDiff >= 0 ? '+' : '';
         abDiffEl.textContent = `前回（${res.diff.prevTiming}）比：${abSign}${res.diff.studyAbroadDiff}点`;
@@ -1218,6 +1640,7 @@
         enDiffEl.classList.remove('hidden');
       } else {
         ovDiffEl.classList.add('hidden');
+        goalDiffEl.classList.add('hidden');
         abDiffEl.classList.add('hidden');
         enDiffEl.classList.add('hidden');
       }
@@ -1271,16 +1694,15 @@
           labels: history.map(h => h.timing),
           datasets: [
             { label: '総合準備度(点)', data: history.map(h => h.overallScore), borderColor: '#4f46e5', backgroundColor: '#4f46e5', borderWidth: 3, yAxisID: 'y', tension: 0.25 },
+            { label: 'ゴール到達度(%)', data: history.map(h => h.goalProgress !== undefined ? h.goalProgress : h.overallScore), borderColor: '#d97706', backgroundColor: '#d97706', borderWidth: 2, yAxisID: 'y', tension: 0.25 },
             { label: '渡航準備度(点)', data: history.map(h => h.studyAbroadScore), borderColor: '#0d9488', backgroundColor: '#0d9488', yAxisID: 'y', tension: 0.25 },
-            { label: '英語の準備度(点)', data: history.map(h => h.englishScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 },
-            { label: '推定語彙数(語)', data: history.map(h => h.estVocab), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [5, 5], yAxisID: 'y1', tension: 0.25 }
+            { label: '英語の準備度(点)', data: history.map(h => h.englishScore), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y', tension: 0.25 }
           ]
         },
         options: {
           responsive: true,
           scales: {
-            y: { type: 'linear', position: 'left', min: 0, max: 100, title: { display: true, text: '準備度(点)' } },
-            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '語彙数' } }
+            y: { type: 'linear', position: 'left', min: 0, max: 100, title: { display: true, text: 'スコア / 到達度' } }
           }
         }
       });
